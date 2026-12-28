@@ -3,6 +3,7 @@ plugins {
 }
 
 val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 1
+val releaseTag: String? = System.getenv("GITHUB_REF_NAME").takeIf { System.getenv("GITHUB_REF_TYPE") == "tag" }
 val keystorePath: String? = System.getenv("LACE_KEYSTORE")
 
 android {
@@ -15,7 +16,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = releaseTag?.removePrefix("v") ?: "dev-$buildNumber"
     }
 
     compileOptions {

@@ -13,12 +13,12 @@ Lace is an Android keyboard for coding in Termux: Rust for typing logic, Kotlin 
 
 If these disagree, tell the user and fix the mismatch. Until then, `layout.json` wins for keys and sizes, and `SPEC.md` wins for behavior.
 
-Load the matching skill before changing code:
+Load the matching skill before changing code. OpenCode discovers them automatically; with other agents, read the `SKILL.md` file directly.
 
-- `lace-keyboard-design`: layout, colors, and drawing
-- `lace-input-engine`: `crates/lace-core`
-- `lace-android-ime`: `app` and `crates/lace-jni`
-- `lace-build-ci`: Gradle, GitHub Actions, signing, and installing
+- `lace-keyboard-design`: layout, sizes, colors, and drawing
+- `lace-input-engine`: `crates/lace-core`, including gestures, modifiers, cursor control, and suggestions
+- `lace-android-ime`: `app`, `crates/lace-jni`, and Termux input
+- `lace-build-ci`: Gradle, GitHub Actions, signing, releases, and installing
 
 ## Rules
 
@@ -41,4 +41,4 @@ cargo test --workspace
 
 After changing `design/layout.json`, run `node design/render.js` and look at the images.
 
-When behavior changes, update `docs/SPEC.md` in the same change.
+When behavior changes, update `docs/SPEC.md` in the same change. If it affects what Lace reads, keeps, or shows, update `PRIVACY.md` too.

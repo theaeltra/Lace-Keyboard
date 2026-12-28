@@ -113,6 +113,8 @@ A terminal does not tell the keyboard when a program is asking for a password, s
 
 ### Privacy
 
+[`PRIVACY.md`](../PRIVACY.md) explains these for users.
+
 | ID | Requirement |
 | --- | --- |
 | PRV-1 | The app does not request the `INTERNET` permission. |

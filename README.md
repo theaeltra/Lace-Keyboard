@@ -2,7 +2,7 @@
 
 An Android keyboard made for writing code in Termux. The input engine is written in Rust, with a thin Kotlin layer for the parts Android only exposes to the JVM.
 
-> **Status: early development.** The typing engine is tested, and GitHub Actions builds an installable APK. It is being tuned from real use on a phone.
+**[Download the latest APK](https://github.com/theaeltra/Lace-Keyboard/releases/latest)** for Android 8.0 or later on a 64-bit ARM phone.
 
 <p align="center">
   <img src="design/out/phone-termux.png" width="320" alt="Lace Keyboard below a Termux session editing Rust code">
@@ -65,6 +65,16 @@ Lace sends real arrow keys, so the running program decides what they do. In Vim,
 
 Selection also depends on the program. It works in normal text fields. A plain shell prompt has no such selection, and Vim and Neovim need `:set keymodel=startsel,stopsel`.
 
+## Install
+
+1. Download the APK from the [latest release](https://github.com/theaeltra/Lace-Keyboard/releases/latest) and open it. Android may ask you to allow installs from your browser or file manager.
+2. Open Lace and follow the buttons to enable it and choose it as your keyboard.
+3. Try it in the text field on the same screen.
+
+Keep another keyboard installed as a fallback. Lace asks for no permissions; see [`PRIVACY.md`](PRIVACY.md) for how it handles what you type.
+
+Landscape currently uses a squeezed version of the portrait layout, and there is no settings screen.
+
 ## Architecture
 
 ```text
@@ -89,7 +99,8 @@ Rust decides what each touch means. Kotlin handles what Android only exposes to 
 | [`docs/SPEC.md`](docs/SPEC.md) | Required behavior, scope, and open questions |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, data flow, and design decisions |
 | [`design/layout.json`](design/layout.json) | Every key, size, symbol, and color |
-| [`AGENTS.md`](AGENTS.md) | Entry point for AI coding agents |
+| [`PRIVACY.md`](PRIVACY.md) | What Lace can see, and what it does with it |
+| [`AGENTS.md`](AGENTS.md) | Guide for working on Lace with AI coding agents |
 
 ## Development
 
@@ -118,32 +129,8 @@ node design/render.js
 
 This always writes SVG files. PNG files are also written if Node can find `@resvg/resvg-js`.
 
-## Privacy
+## License
 
-A keyboard sees everything you type, so these are requirements:
+Copyright 2026 Dhia Dhaifullah. Lace Keyboard is available under the [Apache License 2.0](LICENSE).
 
-- No `INTERNET` permission.
-- No typed text in logs or storage. Suggestions use only the current word, kept in memory.
-- The clipboard is read only when you press `PASTE`.
-
-## Roadmap
-
-- [x] Layout and visual design
-- [x] `lace-core`: layout, touch model, gestures, modifiers, cursor control, and tests
-- [x] GitHub Actions build with a stable signing key
-- [x] First app version: typing, modifiers, flicks, cursor control, paste, and haptics
-- [x] Key previews, suggestions, and text selection from the space bar
-- [ ] Phone checklist and tuning from real use
-- [ ] Landscape layout
-- [ ] Settings for keyboard height, timings, and sensitivity
-
-## Working with AI agents
-
-Start with [`AGENTS.md`](AGENTS.md). Detailed skills live in [`.agents/skills`](.agents/skills), and OpenCode discovers them automatically.
-
-| Skill | Use it for |
-| --- | --- |
-| `lace-keyboard-design` | Layout, sizes, colors, and drawing |
-| `lace-input-engine` | Rust touch model, gestures, modifiers, cursor control, and suggestions |
-| `lace-android-ime` | Kotlin service, JNI boundary, and Termux input |
-| `lace-build-ci` | GitHub Actions, signing, and installing the APK |
+The Linux key is a simplified drawing of Tux, the Linux mascot created by Larry Ewing.

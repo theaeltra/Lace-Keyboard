@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "lace-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -81,7 +81,7 @@ dependencies = [
 
 [[package]]
 name = "lace-jni"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni",
  "lace-core",

@@ -90,6 +90,19 @@ Without the secrets, as in pull requests from forks, the build produces `app-rel
 
 Increase `versionCode` for each installable build, for example from `GITHUB_RUN_NUMBER`. Android rejects downgrades.
 
+## Release
+
+Only release when the user asks. The version name comes from the tag; builds without a tag are named `dev-<run number>`.
+
+1. Set `version` in `Cargo.toml` to the new version, update `Cargo.lock`, push to `main`, and wait for the build to pass.
+2. Push an annotated tag such as `v0.2.0`. This starts another build.
+3. Download that build's APK. Check the version name, the certificate, and that it has no permissions.
+4. Publish it:
+
+   ```sh
+   gh release create v0.2.0 --verify-tag --title "Lace Keyboard 0.2.0" --notes-file notes.md lace-keyboard-0.2.0.apk
+   ```
+
 ## Install on the phone
 
 ```sh
