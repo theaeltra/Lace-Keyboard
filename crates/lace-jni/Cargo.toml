@@ -1,0 +1,12 @@
+[package]
+name = "lace-jni"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.22"
+lace-core = { path = "../lace-core" }

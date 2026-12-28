@@ -1,1 +1,133 @@
-# Lace-Keyboard
+# Lace Keyboard
+
+An Android keyboard made for writing code in Termux. The input engine is written in Rust, with a thin Kotlin layer for the parts Android only exposes to the JVM.
+
+> **Status: early development.** The typing engine is tested, and GitHub Actions builds an installable APK. It still needs real use on a phone.
+
+<p align="center">
+  <img src="design/out/phone-termux.png" width="320" alt="Lace Keyboard below a Termux session editing Rust code">
+</p>
+
+## Why
+
+Most Android keyboards are designed for chat: symbols are buried, `Esc`, `Ctrl`, and `Tab` are missing, and autocorrect fights with code. Terminal keyboards add the missing keys but often make them too small to hit reliably.
+
+Lace has two priorities, in this order:
+
+1. **Fewer typos.** Tall keys, no dead zones between them, and a touch model that picks the most likely key.
+2. **Everything a terminal needs, close at hand.** All 32 ASCII symbols are one flick away from the base layer.
+
+## Layout
+
+| Base layer | Symbol layer |
+| --- | --- |
+| ![Base layer](design/out/keyboard-base.png) | ![Symbol layer](design/out/keyboard-symbols.png) |
+
+- **Tap** a key for its main character.
+- **Flick up** for the small symbol in its corner.
+- **Tap `SYM`** to turn those same symbols into full-size keys. Each stays in the position it has on the base layer, so there is only one arrangement to learn.
+- **`Ctrl`, `Alt`, `Shift`:** tap for the next key only, double-tap to lock, or hold while pressing another key.
+- **Arrow keys** become `Home`, `PgDn`, `PgUp`, and `End` on the symbol layer.
+
+The keyboard is 302 dp tall on a 360 dp wide screen, plus the system navigation area. [`design/layout.json`](design/layout.json) is the source of truth for every key and size.
+
+## Space bar cursor control
+
+Hold the space bar until the keyboard dims, then slide without lifting your finger.
+
+<p align="center">
+  <img src="design/out/keyboard-cursor.png" width="320" alt="Keyboard dimmed with the space bar highlighted for cursor control">
+</p>
+
+| Slide | Result |
+| --- | --- |
+| Left or right | Moves one character at a time |
+| Up or down | Moves one line at a time |
+| Any direction, held near the edge | Keeps moving |
+| With `Ctrl` active | Sends `Ctrl` + arrow, which many programs treat as a word jump |
+
+A quick tap still types a space.
+
+Lace sends real arrow keys, so the running program decides what they do. In Vim, Neovim, and nano, up and down move between lines. At a shell prompt, they normally browse command history.
+
+## Architecture
+
+```text
+Touch events
+    |
+    v
+Kotlin: InputMethodService + Canvas view
+    |  JNI, primitives only
+    v
+Rust: layout, touch model, gestures, modifiers
+    |  list of actions
+    v
+Kotlin: InputConnection --> Termux or any other app
+```
+
+Rust decides what each touch means. Kotlin handles what Android only exposes to the JVM: the keyboard service, drawing, haptics, and sending text and keys. Keeping the typing logic in Rust means it can be tested on the phone with `cargo test`, without the Android SDK.
+
+## Documentation
+
+| Document | Contents |
+| --- | --- |
+| [`docs/SPEC.md`](docs/SPEC.md) | Required behavior, scope, and open questions |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, data flow, and design decisions |
+| [`design/layout.json`](design/layout.json) | Every key, size, symbol, and color |
+| [`AGENTS.md`](AGENTS.md) | Entry point for AI coding agents |
+
+## Development
+
+Development happens on an Android phone in Termux. APKs are built by GitHub Actions, so the phone does not need Java, Gradle, or the Android SDK.
+
+Test the typing logic on the phone:
+
+```sh
+cargo test --workspace
+```
+
+To push, wait for the build, then download and install the APK:
+
+```sh
+git push
+gh run watch
+gh run download --name lace-apk --dir ~/lace-apk
+termux-open ~/lace-apk/app-release.apk
+```
+
+To regenerate the images after editing the layout:
+
+```sh
+node design/render.js
+```
+
+This always writes SVG files. PNG files are also written if Node can find `@resvg/resvg-js`.
+
+## Privacy
+
+A keyboard sees everything you type, so these are requirements:
+
+- No `INTERNET` permission.
+- No typed text in logs or storage.
+- The clipboard is read only when you press `PASTE`.
+
+## Roadmap
+
+- [x] Layout and visual design
+- [x] `lace-core`: layout, touch model, gestures, modifiers, cursor control, and tests
+- [x] GitHub Actions build with a stable signing key
+- [x] First app version: typing, modifiers, flicks, cursor control, paste, and haptics
+- [ ] Phone checklist and tuning from real use
+- [ ] Key previews and a landscape layout
+- [ ] Settings for keyboard height, timings, and sensitivity
+
+## Working with AI agents
+
+Start with [`AGENTS.md`](AGENTS.md). Detailed skills live in [`.agents/skills`](.agents/skills), and OpenCode discovers them automatically.
+
+| Skill | Use it for |
+| --- | --- |
+| `lace-keyboard-design` | Layout, sizes, colors, and drawing |
+| `lace-input-engine` | Rust touch model, gestures, modifiers, and cursor control |
+| `lace-android-ime` | Kotlin service, JNI boundary, and Termux input |
+| `lace-build-ci` | GitHub Actions, signing, and installing the APK |

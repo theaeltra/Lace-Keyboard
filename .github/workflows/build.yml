@@ -1,0 +1,88 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NDK_VERSION: 29.0.14206865
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Rust
+        run: |
+          rustup target add aarch64-linux-android
+          for name in ANDROID_NDK ANDROID_NDK_HOME ANDROID_NDK_ROOT; do
+            echo "$name=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          done
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check Rust
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+
+      - name: Build native library
+        env:
+          CARGO_NDK_PLATFORM: 26
+        run: |
+          command -v cargo-ndk || cargo install cargo-ndk --version 4.1.2 --locked
+          cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --release --locked -p lace-jni
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Test Kotlin
+        run: gradle :app:testDebugUnitTest
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.LACE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lace.p12"
+            echo "LACE_KEYSTORE=$RUNNER_TEMP/lace.p12" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build APK
+        env:
+          LACE_KEYSTORE_PASSWORD: ${{ secrets.LACE_KEYSTORE_PASSWORD }}
+        run: gradle :app:assembleRelease
+
+      - name: Check APK
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk=$(ls app/build/outputs/apk/release/*.apk)
+          unzip -l "$apk" | grep lib/arm64-v8a/liblace_jni.so
+          unzip -l "$apk" | grep assets/layout.json
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          "$tools/aapt2" dump badging "$apk" | grep -E "^package|uses-permission" | tee badging.txt
+          ! grep -q uses-permission badging.txt
+          if [ -n "$LACE_KEYSTORE" ]; then "$tools/apksigner" verify --print-certs "$apk"; fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lace-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

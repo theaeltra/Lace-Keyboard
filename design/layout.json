@@ -1,0 +1,103 @@
+{
+  "name": "lace-default",
+  "columns": 10,
+  "referenceWidthDp": 360,
+  "keyGapDp": { "horizontal": 4, "vertical": 7 },
+  "cornerRadiusDp": 8,
+  "colors": {
+    "background": "#17141A",
+    "key": "#2F2A35",
+    "keyModifier": "#231F29",
+    "keyPressed": "#4A4253",
+    "accent": "#F2A7B5",
+    "onAccent": "#2A1219",
+    "label": "#F5F0E8",
+    "hint": "#B5AABF"
+  },
+  "rows": [
+    {
+      "heightDp": 40,
+      "keys": [
+        { "id": "esc", "w": 1.2, "label": "ESC", "style": "modifier" },
+        { "id": "tab", "w": 1.2, "label": "TAB", "style": "modifier" },
+        { "id": "alt", "w": 1.2, "label": "ALT", "style": "modifier" },
+        { "id": "slash", "w": 1.2, "label": "/", "style": "modifier" },
+        { "id": "minus", "w": 1.2, "label": "-", "style": "modifier" },
+        { "id": "left", "w": 1, "icon": "left", "style": "modifier", "sym": { "id": "home", "label": "HOME" } },
+        { "id": "down", "w": 1, "icon": "down", "style": "modifier", "sym": { "id": "pgdn", "label": "PGDN" } },
+        { "id": "up", "w": 1, "icon": "up", "style": "modifier", "sym": { "id": "pgup", "label": "PGUP" } },
+        { "id": "right", "w": 1, "icon": "right", "style": "modifier", "sym": { "id": "end", "label": "END" } }
+      ]
+    },
+    {
+      "heightDp": 46,
+      "keys": [
+        { "id": "1", "w": 1, "label": "1", "flick": "!", "sym": { "label": "!", "flick": "F1" } },
+        { "id": "2", "w": 1, "label": "2", "flick": "@", "sym": { "label": "@", "flick": "F2" } },
+        { "id": "3", "w": 1, "label": "3", "flick": "#", "sym": { "label": "#", "flick": "F3" } },
+        { "id": "4", "w": 1, "label": "4", "flick": "$", "sym": { "label": "$", "flick": "F4" } },
+        { "id": "5", "w": 1, "label": "5", "flick": "%", "sym": { "label": "%", "flick": "F5" } },
+        { "id": "6", "w": 1, "label": "6", "flick": "^", "sym": { "label": "^", "flick": "F6" } },
+        { "id": "7", "w": 1, "label": "7", "flick": "&", "sym": { "label": "&", "flick": "F7" } },
+        { "id": "8", "w": 1, "label": "8", "flick": "*", "sym": { "label": "*", "flick": "F8" } },
+        { "id": "9", "w": 1, "label": "9", "flick": "(", "sym": { "label": "(", "flick": "F9" } },
+        { "id": "0", "w": 1, "label": "0", "flick": ")", "sym": { "label": ")", "flick": "F10" } }
+      ]
+    },
+    {
+      "heightDp": 54,
+      "keys": [
+        { "id": "q", "w": 1, "label": "q", "flick": "`", "sym": { "label": "`" } },
+        { "id": "w", "w": 1, "label": "w", "flick": "~", "sym": { "label": "~" } },
+        { "id": "e", "w": 1, "label": "e", "flick": "|", "sym": { "label": "|" } },
+        { "id": "r", "w": 1, "label": "r", "flick": "\\", "sym": { "label": "\\" } },
+        { "id": "t", "w": 1, "label": "t", "flick": "_", "sym": { "label": "_" } },
+        { "id": "y", "w": 1, "label": "y", "flick": "=", "sym": { "label": "=" } },
+        { "id": "u", "w": 1, "label": "u", "flick": "+", "sym": { "label": "+" } },
+        { "id": "i", "w": 1, "label": "i", "flick": "{", "sym": { "label": "{" } },
+        { "id": "o", "w": 1, "label": "o", "flick": "}", "sym": { "label": "}" } },
+        { "id": "p", "w": 1, "label": "p", "flick": "?", "sym": { "label": "?" } }
+      ]
+    },
+    {
+      "heightDp": 54,
+      "insetColumns": 0.5,
+      "keys": [
+        { "id": "a", "w": 1, "label": "a", "flick": "<", "sym": { "label": "<" } },
+        { "id": "s", "w": 1, "label": "s", "flick": ">", "sym": { "label": ">" } },
+        { "id": "d", "w": 1, "label": "d", "flick": ";", "sym": { "label": ";" } },
+        { "id": "f", "w": 1, "label": "f", "flick": ":", "sym": { "label": ":" }, "homing": true },
+        { "id": "g", "w": 1, "label": "g", "flick": "'", "sym": { "label": "'" } },
+        { "id": "h", "w": 1, "label": "h", "flick": "\"", "sym": { "label": "\"" } },
+        { "id": "j", "w": 1, "label": "j", "flick": "[", "sym": { "label": "[" }, "homing": true },
+        { "id": "k", "w": 1, "label": "k", "flick": "]", "sym": { "label": "]" } },
+        { "id": "l", "w": 1, "label": "l", "flick": "#", "sym": { "label": "#" } }
+      ]
+    },
+    {
+      "heightDp": 54,
+      "keys": [
+        { "id": "shift", "w": 1.5, "icon": "shift", "style": "modifier" },
+        { "id": "z", "w": 1, "label": "z", "sym": { "id": "f11", "label": "F11" } },
+        { "id": "x", "w": 1, "label": "x", "sym": { "id": "f12", "label": "F12" } },
+        { "id": "c", "w": 1, "label": "c", "flick": "$", "sym": { "label": "$" } },
+        { "id": "v", "w": 1, "label": "v", "sym": { "id": "paste", "label": "PASTE" } },
+        { "id": "b", "w": 1, "label": "b", "sym": { "id": "forward_delete", "label": "DEL" } },
+        { "id": "n", "w": 1, "label": "n", "flick": "(", "sym": { "label": "(" } },
+        { "id": "m", "w": 1, "label": "m", "flick": ")", "sym": { "label": ")" } },
+        { "id": "backspace", "w": 1.5, "icon": "backspace", "style": "modifier" }
+      ]
+    },
+    {
+      "heightDp": 54,
+      "keys": [
+        { "id": "ctrl", "w": 1.5, "label": "CTRL", "style": "modifier" },
+        { "id": "sym", "w": 1.25, "label": "SYM", "style": "modifier", "sym": { "id": "abc", "label": "ABC" } },
+        { "id": "comma", "w": 1, "label": ",", "flick": ";", "sym": { "label": ",", "flick": ";" } },
+        { "id": "space", "w": 3.75, "icon": "space", "role": "trackpad" },
+        { "id": "period", "w": 1, "label": ".", "flick": ":", "sym": { "label": ".", "flick": ":" } },
+        { "id": "enter", "w": 1.5, "icon": "enter", "style": "accent" }
+      ]
+    }
+  ]
+}

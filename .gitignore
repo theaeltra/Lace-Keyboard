@@ -1,0 +1,5 @@
+target/
+build/
+.gradle/
+app/src/main/jniLibs/
+*.p12

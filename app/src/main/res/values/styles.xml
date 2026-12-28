@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#17141A</color>
+    <color name="accent">#F2A7B5</color>
+    <color name="label">#F5F0E8</color>
+
+    <style name="Theme.Lace" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:textColorPrimary">@color/label</item>
+    </style>
+</resources>
