@@ -163,3 +163,49 @@ fn reset<'local>(
 ) -> Result<JIntArray<'local>> {
     session(handle)?.run(env, |engine, out| engine.reset(out))
 }
+
+const _: NativeMethod = native_method! {
+    java_type = "io.github.theaeltra.lace.NativeEngine",
+    extern fn suggestions(handle: jlong) -> JString,
+};
+
+/// The word being typed, then its suggestions, one per line.
+fn suggestions<'local>(
+    env: &mut Env<'local>,
+    _this: JObject<'local>,
+    handle: jlong,
+) -> Result<JString<'local>> {
+    let engine = &session(handle)?.engine;
+    let mut lines = vec![engine.word().to_owned()];
+    lines.extend(engine.suggestions());
+    JString::from_str(env, lines.join("\n"))
+}
+
+const _: NativeMethod = native_method! {
+    java_type = "io.github.theaeltra.lace.NativeEngine",
+    extern fn accept(handle: jlong, index: jint) -> jint[],
+};
+
+fn accept<'local>(
+    env: &mut Env<'local>,
+    _this: JObject<'local>,
+    handle: jlong,
+    index: jint,
+) -> Result<JIntArray<'local>> {
+    let index = usize::try_from(index).unwrap_or(usize::MAX);
+    session(handle)?.run(env, |engine, out| engine.accept(index, out))
+}
+
+const _: NativeMethod = native_method! {
+    java_type = "io.github.theaeltra.lace.NativeEngine",
+    extern fn forget_word(handle: jlong),
+};
+
+fn forget_word<'local>(
+    _env: &mut Env<'local>,
+    _this: JObject<'local>,
+    handle: jlong,
+) -> Result<()> {
+    session(handle)?.engine.forget_word();
+    Ok(())
+}

@@ -27,6 +27,9 @@ After changing it:
 | `flick` | Symbol produced by flicking up |
 | `sym` | What the key becomes on the symbol layer; without it, the key is unchanged |
 | `role: "trackpad"` | Holding the key starts cursor control |
+| `style` | Colors from `styles`; without it, the key uses `key` and `label` from `colors` |
+| `icon` | Drawing used instead of a label |
+| `suggestionBarDp` | Height of the bar above the first row, not included in the row heights |
 | `homing` | Draws a small marker, as on F and J |
 
 ## Layout rules
@@ -38,7 +41,8 @@ After changing it:
 - A key's `flick` symbol and its symbol-layer tap must match. Do not move a symbol on only one layer.
 - `z`, `x`, `v`, and `b` have no flick. Their symbol-layer actions are `F11`, `F12`, `PASTE`, and `DEL`. Keep `PASTE` off the base layer: an accidental paste can run commands in a shell.
 - Keep `Backspace`, `Enter`, `Shift`, and `Ctrl` at the outer edges with a width of 1.5 columns.
-- Do not add a suggestion bar. It costs height and has little use in a terminal.
+- Keep the suggestion bar's height when it is empty. Resizing the terminal while typing is distracting.
+- Use `styles` by purpose: `modifier`, `navigation`, `danger` (`Esc`, `Backspace`), and `accent` (`Enter`). Leave character keys plain.
 
 ## Visible keys and touch areas
 
@@ -55,7 +59,7 @@ Never use the visible rectangle for hit testing. See the `lace-input-engine` ski
 - Create `Paint`, `Path`, and `RectF` objects ahead of time. Do not allocate in `onDraw`.
 - Redraw when state changes. Do not run a continuous animation loop.
 - Show the pressed state on the first frame after touch-down, with no fade-in. A short fade-out is fine.
-- Key previews are not implemented yet. Draw the preview above the finger, including for the top row. Reserve space for it or use a popup so it is not clipped.
+- Draw key previews above the finger, over the other keys. The suggestion bar gives the top row room for them, so no popup is needed.
 - Easily confused characters such as `` ` `` `'` `,` `.` `;` `:` must be easy to tell apart in previews.
 - Convert dp using the current display metrics. Never hard-code pixels.
 
@@ -66,7 +70,8 @@ Never use the visible rectangle for hit testing. See the `lace-input-engine` ski
 | Pressed | `keyPressed` fill |
 | Modifier active for one key | `accent` outline |
 | Modifier locked | `accent` fill with `onAccent` label |
-| Cursor control | Other keys at 28% opacity, space bar in `accent` with four arrows |
+| Preview | Bubble in `keyPressed`, or `accent` with the corner symbol once a flick is long enough |
+| Cursor control | Other keys except modifiers at 28% opacity, space bar in `accent` with four arrows |
 
 Do not distinguish states by color alone; one-key and locked modifiers differ by outline and fill for this reason.
 
@@ -74,4 +79,4 @@ Do not distinguish states by color alone; one-key and locked modifiers differ by
 
 There is no landscape design yet. Do not stretch the portrait layout: it would cover most of the screen. Propose a shorter layout and render it before writing app code.
 
-Until then, `KeyboardView` squeezes the portrait layout to at most 55% of the screen height. This is a stopgap; remove it when landscape has its own layout.
+Until then, `KeyboardView` hides the suggestion bar and squeezes the portrait layout to at most 55% of the screen height. This is a stopgap; remove it when landscape has its own layout.

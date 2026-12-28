@@ -16,4 +16,9 @@ internal object NativeEngine {
     external fun tick(handle: Long, nowMs: Long): IntArray?
     external fun nextDeadline(handle: Long): Long
     external fun reset(handle: Long): IntArray?
+
+    /** The word being typed, then its suggestions, one per line. */
+    external fun suggestions(handle: Long): String
+    external fun accept(handle: Long, index: Int): IntArray?
+    external fun forgetWord(handle: Long)
 }

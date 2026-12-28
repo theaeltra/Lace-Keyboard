@@ -96,6 +96,16 @@ impl Modifiers {
         }
     }
 
+    /// Like [`Self::mark_used`], but a modifier pressed less than `min_ms` ago
+    /// still counts as a tap.
+    pub fn mark_held(&mut self, now_ms: i64, min_ms: i64) {
+        for slot in &mut self.slots {
+            if let Some(hold) = &mut slot.hold {
+                hold.used |= now_ms - slot.pressed_at_ms >= min_ms;
+            }
+        }
+    }
+
     pub fn clear_one_shots(&mut self, out: &mut Vec<Action>) {
         for modifier in Modifier::ALL {
             let slot = &self.slots[modifier as usize];

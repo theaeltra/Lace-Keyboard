@@ -12,6 +12,7 @@ pub const LAYER: i32 = 6;
 pub const MODIFIER: i32 = 7;
 pub const CURSOR_MODE: i32 = 8;
 pub const HAPTIC: i32 = 9;
+pub const FLICK: i32 = 10;
 
 pub const KEY_ESCAPE: i32 = 0;
 pub const KEY_TAB: i32 = 1;
@@ -77,6 +78,7 @@ fn encode_action(action: Action) -> [i32; 3] {
         Action::Paste => [PASTE, 0, 0],
         Action::Press(index) => [PRESS, index as i32, 0],
         Action::Release(index) => [RELEASE, index as i32, 0],
+        Action::Flick(index, on) => [FLICK, index as i32, on.into()],
         Action::Layer(Layer::Base) => [LAYER, LAYER_BASE, 0],
         Action::Layer(Layer::Symbols) => [LAYER, LAYER_SYMBOLS, 0],
         Action::Modifier(modifier, state) => {
@@ -144,7 +146,7 @@ mod tests {
         ] {
             assert_eq!(kotlin.remove(name), Some(mods.bits().into()), "{name}");
         }
-        assert_eq!(rust.len(), 36);
+        assert_eq!(rust.len(), 37);
         assert_eq!(rust, kotlin);
     }
 

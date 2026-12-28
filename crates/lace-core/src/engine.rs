@@ -3,6 +3,7 @@ use crate::config::Config;
 use crate::cursor::{Bounds, Cursor, next_repeat};
 use crate::layout::{Binding, Face, Layout};
 use crate::modifiers::Modifiers;
+use crate::suggest::Suggester;
 
 const EXPECTED_POINTERS: usize = 10;
 /// Far outside any keyboard. Bounds the work done for a faulty position.
@@ -31,6 +32,7 @@ enum Press {
     Waiting {
         face: Face,
         mods: Mods,
+        flicked: bool,
     },
     /// The space bar, before it becomes a space or starts cursor control.
     Space {
@@ -74,6 +76,7 @@ pub struct Engine {
     modifiers: Modifiers,
     /// In touch-down order.
     pointers: Vec<Pointer>,
+    suggester: Suggester,
 }
 
 impl Engine {
@@ -85,6 +88,7 @@ impl Engine {
             layer: Layer::default(),
             modifiers: Modifiers::default(),
             pointers: Vec::with_capacity(EXPECTED_POINTERS),
+            suggester: Suggester::default(),
         }
     }
 
@@ -107,8 +111,9 @@ impl Engine {
     }
 
     pub fn touch(&mut self, touch: Touch, out: &mut Vec<Action>) {
+        let start = out.len();
         // Timers due before this touch must run first, even if the caller is late.
-        self.tick(touch.time_ms, out);
+        self.run_timers(touch.time_ms, out);
         match touch.phase {
             Phase::Down => self.down(touch, out),
             Phase::Move => self.moved(touch, out),
@@ -118,9 +123,51 @@ impl Engine {
             }
             Phase::Cancel => self.cancel(touch.pointer, out),
         }
+        self.suggester.follow(&out[start..]);
     }
 
     pub fn tick(&mut self, now_ms: i64, out: &mut Vec<Action>) {
+        let start = out.len();
+        self.run_timers(now_ms, out);
+        self.suggester.follow(&out[start..]);
+    }
+
+    /// The word being typed, or an empty string if it is not known.
+    pub fn word(&self) -> &str {
+        self.suggester.word()
+    }
+
+    /// Longer words that start with [`Self::word`], best first.
+    pub fn suggestions(&self) -> Vec<String> {
+        self.suggester.suggestions()
+    }
+
+    /// Types the rest of a suggestion and a space. Never deletes anything.
+    pub fn accept(&mut self, index: usize, out: &mut Vec<Action>) {
+        let Some(choice) = self.suggestions().into_iter().nth(index) else {
+            return;
+        };
+        let start = out.len();
+        self.settle(out);
+        self.suggester.follow(&out[start..]);
+
+        // Settling can type another letter, which may no longer fit.
+        let word = self.suggester.word();
+        if let Some(rest) = choice.strip_prefix(word).filter(|_| !word.is_empty()) {
+            let start = out.len();
+            out.extend(rest.chars().chain([' ']).map(Action::Text));
+            self.suggester.follow(&out[start..]);
+        }
+    }
+
+    /// For when the cursor moved without the engine knowing.
+    pub fn forget_word(&mut self) {
+        self.suggester.forget();
+    }
+
+    fn run_timers(&mut self, now_ms: i64, out: &mut Vec<Action>) {
+        let active = self.modifiers.active();
+        let mut steered = false;
         for pointer in &mut self.pointers {
             match &mut pointer.press {
                 Press::Repeating { key, mods, next_ms } if *next_ms <= now_ms => {
@@ -136,11 +183,17 @@ impl Engine {
                     out.push(Action::CursorMode(true));
                     out.push(Action::Haptic(Haptic::CursorStart));
                 }
-                Press::Cursor { cursor, mods, .. } => {
-                    cursor.tick(now_ms, &self.config, &mut |key| out.push(named(key, *mods)));
+                Press::Cursor { cursor, .. } => {
+                    cursor.tick(now_ms, &self.config, &mut |key| {
+                        steered = true;
+                        out.push(named(key, active));
+                    });
                 }
                 _ => {}
             }
+        }
+        if steered {
+            self.modifiers.mark_held(now_ms, self.config.hold_ms);
         }
     }
 
@@ -166,19 +219,23 @@ impl Engine {
             out.push(Action::Release(pointer.key));
         }
         self.modifiers.reset(out);
+        self.suggester.start_line();
     }
 
     fn down(&mut self, touch: Touch, out: &mut Vec<Action>) {
         self.cancel(touch.pointer, out);
-        let in_cursor_mode = |pointer: &Pointer| matches!(pointer.press, Press::Cursor { .. });
-        if self.pointers.iter().any(in_cursor_mode) {
-            return;
-        }
-        self.settle(out);
-
         let (x, y) = valid_position(&touch).unwrap_or_default();
         let biased_y = y - self.config.touch_bias_y_dp;
         let key = self.layout.key_at(x, biased_y, self.width_dp);
+        let in_cursor_mode = |pointer: &Pointer| matches!(pointer.press, Press::Cursor { .. });
+        if self.pointers.iter().any(in_cursor_mode) {
+            let tap = self.layout.keys()[key].face(self.layer).tap;
+            if !matches!(tap, Binding::Modifier(_)) {
+                return;
+            }
+        } else {
+            self.settle(out);
+        }
         out.push(Action::Press(key));
         out.push(Action::Haptic(Haptic::KeyPress));
 
@@ -218,7 +275,11 @@ impl Engine {
                             next_ms: touch.time_ms + self.config.repeat_delay_ms,
                         }
                     }
-                    _ => Press::Waiting { face, mods },
+                    _ => Press::Waiting {
+                        face,
+                        mods,
+                        flicked: false,
+                    },
                 }
             }
         };
@@ -246,10 +307,17 @@ impl Engine {
         };
         pointer.x = x;
         pointer.y = y;
+        if let Press::Waiting { face, flicked, .. } = &mut pointer.press {
+            let up = pointer.start_y - y;
+            let sideways = (x - pointer.start_x).abs();
+            let now = face.flick.is_some() && up >= self.config.flick_distance_dp && up > sideways;
+            if *flicked != now {
+                *flicked = now;
+                out.push(Action::Flick(pointer.key, now));
+            }
+        }
         if let Press::Cursor {
-            cursor,
-            hold_at_ms,
-            mods,
+            cursor, hold_at_ms, ..
         } = &mut pointer.press
         {
             // Movement from before the hold can arrive after the timer ran.
@@ -257,9 +325,15 @@ impl Engine {
                 *cursor = Cursor::new(x, y);
                 return;
             }
+            let active = self.modifiers.active();
+            let mut steered = false;
             cursor.move_to(x, y, touch.time_ms, bounds, &self.config, &mut |key| {
-                out.push(named(key, *mods))
+                steered = true;
+                out.push(named(key, active));
             });
+            if steered {
+                self.modifiers.mark_held(touch.time_ms, self.config.hold_ms);
+            }
         }
     }
 
@@ -279,6 +353,7 @@ impl Engine {
             if touch.time_ms < *hold_at_ms && !cursor.moved {
                 fire(Binding::Char(' '), *mods, out);
             }
+            self.modifiers.mark_used();
             self.modifiers.clear_one_shots(out);
         } else if let Press::Modifier(modifier) = pointer.press {
             self.modifiers.release(modifier, out);
@@ -296,6 +371,7 @@ impl Engine {
             Press::Modifier(modifier) => self.modifiers.cancel(modifier, out),
             Press::Cursor { .. } => {
                 out.push(Action::CursorMode(false));
+                self.modifiers.mark_used();
                 self.modifiers.clear_one_shots(out);
             }
             _ => {}
@@ -314,12 +390,11 @@ impl Engine {
 
     fn finish(&mut self, pointer: &mut Pointer, out: &mut Vec<Action>) {
         let (binding, mods) = match pointer.press {
-            Press::Waiting { face, mods } => {
-                let up = pointer.start_y - pointer.y;
-                let sideways = (pointer.x - pointer.start_x).abs();
-                let flicked = up >= self.config.flick_distance_dp && up > sideways;
-                (face.flick.filter(|_| flicked).unwrap_or(face.tap), mods)
-            }
+            Press::Waiting {
+                face,
+                mods,
+                flicked,
+            } => (face.flick.filter(|_| flicked).unwrap_or(face.tap), mods),
             Press::Space { mods, .. } => (Binding::Char(' '), mods),
             Press::Repeating { .. } => {
                 pointer.press = Press::Done;

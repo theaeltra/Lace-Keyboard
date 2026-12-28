@@ -142,7 +142,7 @@ fn lay_1_layout_matches_the_design_file() {
     let layout = Layout::from_json(LAYOUT).unwrap();
     assert_eq!(layout.height_dp(), 302.0);
     assert_eq!(layout.reference_width_dp(), WIDTH);
-    assert_eq!(layout.keys().len(), 53);
+    assert_eq!(layout.keys().len(), 52);
 }
 
 #[test]
@@ -740,4 +740,163 @@ fn rel_2_random_touches_never_break_the_engine() {
         keyboard.send(Phase::Up, pointer, (0.0, 0.0));
     }
     assert_eq!(keyboard.engine.next_deadline(), None);
+}
+
+#[test]
+fn typ_8_flick_is_reported_while_the_finger_moves() {
+    let mut keyboard = Keyboard::new();
+    let (x, y) = keyboard.center("q");
+    let flicks = |keyboard: &Keyboard| -> Vec<bool> {
+        let flick = |action: &Action| match action {
+            Action::Flick(_, on) => Some(*on),
+            _ => None,
+        };
+        keyboard.out.iter().filter_map(flick).collect()
+    };
+    keyboard.send(Phase::Down, 0, (x, y));
+    keyboard.send(Phase::Move, 0, (x, y - 20.0));
+    keyboard.send(Phase::Move, 0, (x, y - 22.0));
+    assert_eq!(flicks(&keyboard), [true]);
+    keyboard.send(Phase::Move, 0, (x, y));
+    assert_eq!(flicks(&keyboard), [true, false]);
+    keyboard.send(Phase::Up, 0, (x, y));
+    assert_eq!(keyboard.typed(), "q");
+}
+
+#[test]
+fn cur_10_holding_shift_selects() {
+    let mut keyboard = Keyboard::new();
+    let start = keyboard.hold_space();
+    let middle = keyboard.slide(start, (-20.0, 0.0), 5);
+    keyboard.down(1, "shift");
+    keyboard.wait(300);
+    let end = keyboard.slide(middle, (-20.0, 0.0), 5);
+    keyboard.up(1, "shift");
+    let end = keyboard.slide(end, (-10.0, 0.0), 5);
+    keyboard.send(Phase::Up, 0, end);
+    keyboard.tap("a");
+    assert_eq!(keyboard.typed(), "<Left><Left><S-Left><S-Left><Left>a");
+}
+
+#[test]
+fn cur_10_tapping_shift_selects_until_the_gesture_ends() {
+    let mut keyboard = Keyboard::new();
+    let start = keyboard.hold_space();
+    keyboard.down(1, "shift");
+    keyboard.wait(50);
+    keyboard.up(1, "shift");
+    let end = keyboard.slide(start, (-20.0, 0.0), 5);
+    keyboard.send(Phase::Up, 0, end);
+    keyboard.tap("a");
+    assert_eq!(keyboard.typed(), "<S-Left><S-Left>a");
+}
+
+#[test]
+fn cur_10_shift_released_after_the_space_bar_is_not_left_on() {
+    let mut keyboard = Keyboard::new();
+    let start = keyboard.hold_space();
+    keyboard.down(1, "shift");
+    let end = keyboard.slide(start, (-20.0, 0.0), 5);
+    keyboard.send(Phase::Up, 0, end);
+    keyboard.up(1, "shift");
+    keyboard.tap("a");
+    assert_eq!(keyboard.typed(), "<S-Left><S-Left>a");
+}
+
+#[test]
+fn cur_10_selecting_continues_at_an_edge() {
+    let mut keyboard = Keyboard::new();
+    let start = keyboard.hold_space();
+    keyboard.down(1, "shift");
+    let height = keyboard.engine.layout().height_dp();
+    keyboard.slide(start, (0.0, height - 1.0 - start.1), 5);
+    keyboard.typed();
+    keyboard.wait(1_000);
+    let typed = keyboard.typed();
+    assert!(typed.starts_with("<S-Down><S-Down>"), "{typed}");
+}
+
+fn type_keys(keyboard: &mut Keyboard, text: &str) {
+    for c in text.chars() {
+        match c {
+            ' ' => keyboard.tap("space"),
+            '|' => keyboard.flick("e"),
+            '.' => keyboard.tap("period"),
+            _ => keyboard.tap(&c.to_string()),
+        }
+    }
+}
+
+#[test]
+fn sug_1_suggestions_continue_the_current_word() {
+    let mut keyboard = Keyboard::new();
+    assert!(keyboard.engine.suggestions().is_empty());
+    type_keys(&mut keyboard, "gi");
+    assert_eq!(keyboard.engine.word(), "gi");
+    assert_eq!(keyboard.engine.suggestions()[0], "git");
+    for word in keyboard.engine.suggestions() {
+        assert!(word.starts_with("gi") && word.len() > 2, "{word}");
+    }
+    assert!(keyboard.engine.suggestions().len() <= 3);
+    type_keys(&mut keyboard, "t ");
+    assert!(keyboard.engine.suggestions().is_empty());
+}
+
+#[test]
+fn sug_2_accepting_types_only_the_rest() {
+    let mut keyboard = Keyboard::new();
+    type_keys(&mut keyboard, "gi");
+    keyboard.engine.accept(0, &mut keyboard.out);
+    assert_eq!(keyboard.typed(), "git ");
+    keyboard.engine.accept(0, &mut keyboard.out);
+    assert_eq!(keyboard.typed(), "");
+}
+
+#[test]
+fn sug_2_accepting_with_a_key_still_down_keeps_the_order() {
+    let mut keyboard = Keyboard::new();
+    type_keys(&mut keyboard, "g");
+    let choice = keyboard.engine.suggestions()[0].clone();
+    assert_eq!(choice, "git");
+    keyboard.down(0, "i");
+    keyboard.engine.accept(0, &mut keyboard.out);
+    keyboard.up(0, "i");
+    assert_eq!(keyboard.typed(), "git ");
+
+    type_keys(&mut keyboard, "g");
+    keyboard.down(0, "x");
+    keyboard.engine.accept(0, &mut keyboard.out);
+    keyboard.up(0, "x");
+    assert_eq!(keyboard.typed(), "gx");
+}
+
+#[test]
+fn sug_3_commands_come_first_where_a_shell_expects_one() {
+    let mut keyboard = Keyboard::new();
+    type_keys(&mut keyboard, "gre");
+    assert_eq!(keyboard.engine.suggestions()[0], "grep");
+    keyboard.tap("enter");
+    type_keys(&mut keyboard, "cd re");
+    let argument = keyboard.engine.suggestions();
+    keyboard.tap("enter");
+    type_keys(&mut keyboard, "ls | re");
+    assert_ne!(keyboard.engine.suggestions(), argument);
+}
+
+#[test]
+fn sug_4_an_unknown_position_gives_no_suggestions() {
+    for id in ["left", "backspace", "tab"] {
+        let mut keyboard = Keyboard::new();
+        keyboard.tap(id);
+        type_keys(&mut keyboard, "gi");
+        assert_eq!(keyboard.engine.word(), "", "{id}");
+        type_keys(&mut keyboard, " gi");
+        assert_eq!(keyboard.engine.word(), "gi", "{id}");
+    }
+    let mut keyboard = Keyboard::new();
+    type_keys(&mut keyboard, "gix");
+    keyboard.tap("backspace");
+    assert_eq!(keyboard.engine.word(), "gi");
+    keyboard.engine.forget_word();
+    assert!(keyboard.engine.suggestions().is_empty());
 }

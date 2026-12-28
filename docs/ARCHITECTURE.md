@@ -2,7 +2,7 @@
 
 This document explains how Lace is structured and why. For required behavior, see [SPEC.md](SPEC.md).
 
-**Status:** the engine, the JNI bridge, the app, and the build workflow exist. Key previews, settings, and a landscape layout do not.
+**Status:** the engine, the JNI bridge, the app, and the build workflow exist. Settings and a landscape layout do not.
 
 ## Overview
 
@@ -13,7 +13,7 @@ Touch events
 Kotlin: InputMethodService + Canvas view
     |  JNI, primitives only
     v
-Rust: layout, touch model, gestures, modifiers
+Rust: layout, touch model, gestures, modifiers, suggestions
     |  list of actions
     v
 Kotlin: InputConnection --> Termux or any other app
@@ -25,7 +25,7 @@ Rust decides what a touch means. Kotlin passes touches in and carries out the re
 
 | Part | Language | Owns | Must not contain |
 | --- | --- | --- | --- |
-| `lace-core` | Rust | Key selection, gestures, modifiers, layers, cursor control, timing rules | Android types, JNI, clock access, threads, I/O |
+| `lace-core` | Rust | Key selection, gestures, modifiers, layers, cursor control, suggestions, timing rules | Android types, JNI, clock access, threads, I/O |
 | `lace-jni` | Rust | Conversion between JNI types and `lace-core` | Typing decisions |
 | `app` | Kotlin | IME lifecycle, drawing, haptics, timers, clipboard, sending text and keys | Key selection or gesture rules |
 
@@ -70,6 +70,13 @@ With `Ctrl` or `Alt` active, the service sends a key event with modifier flags i
 4. Each step of movement returns an arrow action, which the service sends as a D-pad key event.
 5. On release, the engine returns to normal and types nothing.
 
+### Suggesting words
+
+1. The engine follows the characters it returns and keeps only the current word.
+2. After each action, the service asks for the word and its suggestions, and the view draws them in the bar.
+3. Touches that start in the bar never reach the engine as touches. Tapping a word calls `accept`, which returns the remaining characters to type.
+4. In normal text fields, the service compares the word with the text before the cursor. If they differ, it tells the engine to forget the word. Terminals have no text to compare.
+
 The engine never reads the clock or waits. After every call, the app asks for `next_deadline` and reschedules its callback.
 
 ## Layout data
@@ -102,6 +109,7 @@ Kotlin must not use its drawn rectangles for hit testing. Visible keys have gaps
 | Typing logic in Rust | It can be tested in Termux with `cargo test`, without the Android SDK | Needs a JNI bridge |
 | A Kotlin layer | Android starts a keyboard through a subclass of `InputMethodService` | Two languages |
 | Primitives across JNI | Few calls and no Java objects created per key | Actions must be encoded as integers |
+| Suggestions from fixed word lists | Nothing typed has to be stored | Names from the user's own code are not suggested |
 | One `Canvas` view | Full control over drawing and multi-touch | Accessibility support must be added by hand |
 | Real arrow keys for cursor control | Works in terminals, which have no text to query | The running program decides what up and down do |
 | APKs built by GitHub Actions | The phone has no Java, Gradle, or Android SDK | Each app change needs a CI build |
@@ -111,7 +119,7 @@ Kotlin must not use its drawn rectangles for hit testing. Visible keys have gaps
 
 | Level | Where | Covers |
 | --- | --- | --- |
-| Engine tests | Termux and CI | Typing, modifiers, and cursor requirements |
+| Engine tests | Termux and CI | Typing, modifiers, cursor, and suggestion requirements |
 | Bridge test | Termux and CI | Rust and Kotlin use the same action codes |
 | Kotlin unit tests | CI | Key codes for every ASCII character, reading `layout.json` |
 | APK build | CI | Kotlin, JNI library, packaging, permissions, and signature |

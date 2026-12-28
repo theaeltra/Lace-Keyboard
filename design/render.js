@@ -9,8 +9,10 @@ const W = layout.referenceWidthDp
 const unit = W / layout.columns
 const gap = layout.keyGapDp
 const c = layout.colors
-const kbHeight = layout.rows.reduce((sum, row) => sum + row.heightDp, 0)
-const NAV = 24
+const BAR = layout.suggestionBarDp
+const keysHeight = layout.rows.reduce((sum, row) => sum + row.heightDp, 0)
+const kbHeight = BAR + keysHeight
+const NAV = 52
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -27,7 +29,23 @@ const arrow = {
   down: (x, y, s) => `M${x} ${y - s}V${y + s}M${x - s * 0.75} ${y + s * 0.25}L${x} ${y + s}L${x + s * 0.75} ${y + s * 0.25}`,
 }
 
+// Tux as [color, x, y, radiusX, radiusY], centered on 0,0.
+const TUX = [
+  ['#F4B942', -4.2, 10, 4, 2],
+  ['#F4B942', 4.2, 10, 4, 2],
+  ['#0C0A0E', 0, 3, 8, 8.2],
+  ['#0C0A0E', 0, -6, 5.2, 5.6],
+  ['#F5F0E8', 0, 4.4, 5.4, 6.2],
+  ['#F5F0E8', -1.9, -6.6, 1.7, 2.1],
+  ['#F5F0E8', 1.9, -6.6, 1.7, 2.1],
+  ['#0C0A0E', -1.5, -6.2, 0.8, 1],
+  ['#0C0A0E', 1.5, -6.2, 0.8, 1],
+  ['#F4B942', 0, -3.4, 2.5, 1.4],
+]
+
 function icon(name, x, y, color) {
+  if (name === 'linux')
+    return TUX.map(([fill, dx, dy, rx, ry]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`).join('')
   if (arrow[name]) return stroke(arrow[name](x, y, 6), color)
   if (name === 'shift')
     return stroke(`M${x} ${y - 9}L${x + 9} ${y}H${x + 4.5}V${y + 7.5}H${x - 4.5}V${y}H${x - 9}Z`, color)
@@ -50,13 +68,17 @@ function keycap(key, x, y, w, h, opts) {
   const sym = opts.layer === 'sym' ? key.sym : null
   const face = sym ? { icon: undefined, flick: undefined, ...sym } : key
   const active = opts.active === key.id
-  const accent = key.style === 'accent' || active
-  const fill = accent ? c.accent : key.style === 'modifier' ? c.keyModifier : c.key
-  const color = accent ? c.onAccent : c.label
+  const pressed = opts.pressed === key.id
+  const style = layout.styles[key.style] || { key: c.key, label: c.label }
+  const fill = active ? c.accent : pressed ? c.keyPressed : style.key
+  const color = active ? c.onAccent : pressed ? c.label : style.label
   const cx = x + w / 2
   const cy = y + h / 2
-  const dim = opts.active && !active ? ' opacity="0.28"' : ''
+  const modifier = ['ctrl', 'alt', 'shift'].includes(key.id)
+  const dim = opts.active && !active && !modifier ? ' opacity="0.28"' : ''
   let out = `<g${dim}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${layout.cornerRadiusDp}" fill="${fill}"/>`
+  if (opts.oneShot === key.id)
+    out += `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" rx="${layout.cornerRadiusDp - 1}" fill="none" stroke="${c.accent}" stroke-width="2"/>`
   if (active) {
     ;['left', 'up', 'down', 'right'].forEach((dir, i) => {
       out += icon(dir, cx + (i - 1.5) * 30, cy, c.onAccent)
@@ -73,19 +95,43 @@ function keycap(key, x, y, w, h, opts) {
   return out + '</g>'
 }
 
+function bubble(label, x, y, w, flicked) {
+  const width = Math.max(w + 12, 44)
+  const left = Math.min(Math.max(x + w / 2 - width / 2, 2), W - 2 - width)
+  const top = y - 54
+  const fill = flicked ? c.accent : c.keyPressed
+  return (
+    `<rect x="${left}" y="${top}" width="${width}" height="50" rx="14" fill="${fill}"/>` +
+    text(label, left + width / 2, top + 25, label.length > 1 ? 16 : 28, flicked ? c.onAccent : c.label)
+  )
+}
+
+function suggestionBar(words) {
+  const slot = W / 3
+  let out = ''
+  words.forEach((word, i) => {
+    out += text(word, slot * (i + 0.5), BAR / 2 + 1, 15, c.label)
+    if (i > 0) out += `<rect x="${slot * i - 0.5}" y="${BAR / 2 - 7}" width="1" height="16" fill="${c.keyPressed}"/>`
+  })
+  return out
+}
+
 function keyboard(opts = {}) {
-  let out = `<rect width="${W}" height="${kbHeight + NAV}" fill="${c.background}"/>`
-  let y = 0
+  let out = `<rect width="${W}" height="${kbHeight + NAV}" fill="${c.background}"/>` + suggestionBar(opts.words || [])
+  let top = ''
+  let y = BAR
   for (const row of layout.rows) {
     let x = (row.insetColumns || 0) * unit
     for (const key of row.keys) {
       const w = key.w * unit
       out += keycap(key, x + gap.horizontal / 2, y + gap.vertical / 2, w - gap.horizontal, row.heightDp - gap.vertical, opts)
+      if (opts.pressed === key.id)
+        top = bubble(opts.flicked ? key.flick : key.label, x + gap.horizontal / 2, y + gap.vertical / 2, w - gap.horizontal, opts.flicked)
       x += w
     }
     y += row.heightDp
   }
-  return out + `<rect x="${W / 2 - 54}" y="${kbHeight + 13}" width="108" height="4" rx="2" fill="${c.label}" opacity="0.7"/>`
+  return out + top + `<rect x="${W / 2 - 54}" y="${kbHeight + NAV - 11}" width="108" height="4" rx="2" fill="${c.label}" opacity="0.7"/>`
 }
 
 const wrap = (w, h, body) =>
@@ -127,8 +173,10 @@ const board = (opts) => wrap(W, kbHeight + NAV, keyboard(opts))
 const images = {
   'keyboard-base': board({}),
   'keyboard-symbols': board({ layer: 'sym' }),
-  'keyboard-cursor': board({ active: 'space' }),
-  'phone-termux': phone({}),
+  'keyboard-typing': board({ pressed: 'i', words: ['git', 'give', 'given'] }),
+  'keyboard-flick': board({ pressed: 'i', flicked: true, words: ['git', 'give', 'given'] }),
+  'keyboard-cursor': board({ active: 'space', oneShot: 'shift' }),
+  'phone-termux': phone({ words: ['nearest', 'need', 'new'] }),
 }
 
 let Resvg = null

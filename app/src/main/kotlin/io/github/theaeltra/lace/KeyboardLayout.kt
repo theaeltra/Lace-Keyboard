@@ -8,7 +8,9 @@ internal class KeyboardLayout(
     val gapX: Float,
     val gapY: Float,
     val cornerRadius: Float,
+    /** Total height of the rows, without the suggestion bar. */
     val heightDp: Float,
+    val suggestionBarDp: Float,
     val colors: Colors,
     /** Row by row, matching the key indices used by the engine. */
     val keys: List<Key>,
@@ -16,13 +18,15 @@ internal class KeyboardLayout(
     class Colors(
         val background: Int,
         val key: Int,
-        val keyModifier: Int,
         val keyPressed: Int,
         val accent: Int,
         val onAccent: Int,
         val label: Int,
         val hint: Int,
     )
+
+    /** Colors of a key and its label. */
+    class Style(val key: Int, val label: Int)
 
     class Face(val label: String?, val icon: String?, val flick: String?)
 
@@ -35,7 +39,7 @@ internal class KeyboardLayout(
         val height: Float,
         val base: Face,
         val symbols: Face?,
-        val style: String?,
+        val style: Style,
         val homing: Boolean,
         val trackpad: Boolean,
     )
@@ -43,6 +47,9 @@ internal class KeyboardLayout(
     companion object {
         fun parse(json: String): KeyboardLayout {
             val root = JSONObject(json)
+            val colors = colors(root.getJSONObject("colors"))
+            val plain = Style(colors.key, colors.label)
+            val styles = root.getJSONObject("styles")
             val gap = root.getJSONObject("keyGapDp")
             val keys = mutableListOf<Key>()
             val rows = root.getJSONArray("rows")
@@ -63,7 +70,7 @@ internal class KeyboardLayout(
                         height = height,
                         base = face(key),
                         symbols = key.optJSONObject("sym")?.let(::face),
-                        style = key.text("style"),
+                        style = key.text("style")?.let { style(styles.getJSONObject(it)) } ?: plain,
                         homing = key.optBoolean("homing"),
                         trackpad = key.text("role") == "trackpad",
                     )
@@ -77,26 +84,28 @@ internal class KeyboardLayout(
                 gapY = gap.getDouble("vertical").toFloat(),
                 cornerRadius = root.getDouble("cornerRadiusDp").toFloat(),
                 heightDp = y,
-                colors = colors(root.getJSONObject("colors")),
+                suggestionBarDp = root.getDouble("suggestionBarDp").toFloat(),
+                colors = colors,
                 keys = keys,
             )
         }
 
         private fun face(json: JSONObject) = Face(json.text("label"), json.text("icon"), json.text("flick"))
 
-        private fun colors(json: JSONObject): Colors {
-            fun color(name: String) = 0xFF000000.toInt() or json.getString(name).removePrefix("#").toInt(16)
-            return Colors(
-                background = color("background"),
-                key = color("key"),
-                keyModifier = color("keyModifier"),
-                keyPressed = color("keyPressed"),
-                accent = color("accent"),
-                onAccent = color("onAccent"),
-                label = color("label"),
-                hint = color("hint"),
-            )
-        }
+        private fun colors(json: JSONObject) = Colors(
+            background = json.color("background"),
+            key = json.color("key"),
+            keyPressed = json.color("keyPressed"),
+            accent = json.color("accent"),
+            onAccent = json.color("onAccent"),
+            label = json.color("label"),
+            hint = json.color("hint"),
+        )
+
+        private fun style(json: JSONObject) = Style(json.color("key"), json.color("label"))
+
+        private fun JSONObject.color(name: String): Int =
+            0xFF000000.toInt() or getString(name).removePrefix("#").toInt(16)
 
         private fun JSONObject.text(name: String): String? = if (has(name)) getString(name) else null
     }

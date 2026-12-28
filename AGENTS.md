@@ -25,7 +25,7 @@ Load the matching skill before changing code:
 - Keep typing decisions in `lace-core`, with no Android dependencies.
 - Do not build the APK on the phone or install Java, Gradle, or the Android SDK. GitHub Actions builds it.
 - Never add the `INTERNET` permission, and never log or store typed text.
-- Do not add autocorrect or suggestions.
+- Do not add autocorrect. Suggestions may only add text after the user taps one, and must never learn or store words.
 - Ask before pushing, creating signing keys, changing repository secrets, or publishing a release.
 - Report what was actually tested. A passing build does not show that typing feels right; only the user can confirm that on the phone.
 

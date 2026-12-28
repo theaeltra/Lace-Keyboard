@@ -1,0 +1,12 @@
+git cd ls cat clear cargo cp chmod curl code claude docker echo exit export find grep gh
+head htop kill less ln make mkdir mv man nano nvim node npm npx opencode python python3
+pip pkg pwd ps pnpm rm rmdir rg ruby rustc rustup source ssh sudo sed sort scp systemctl
+tail tar touch tmux tree top time type apt awk alias adb bash bat bun btop chown cut composer
+date df diff du dig env eval fd fg file fish fzf ffmpeg go gradle gcc gzip gunzip
+history hostname id ifconfig ip java javac jobs jq journalctl kubectl killall lsof lazygit
+logout lsblk mount mysql nslookup nohup netstat open openssl ping php printf perl pkill psql
+read rsync reboot redis sh sha256sum sleep sqlite3 stat su svn service tee test tr tsc
+termux terraform uname uniq unzip unset uptime unalias vim vi vite wc wget which whoami watch
+xargs yarn yes yt zip zsh zoxide am base64 bg bc cmake clang deno emacs ffprobe flutter
+groups helm install ldd lua md5sum micro nmap passwd pacman poetry pytest qemu rclone screen
+strace sync telnet traceroute umount useradd uv

@@ -25,6 +25,10 @@ impl Engine {
     pub fn tick(&mut self, now_ms: i64, out: &mut Vec<Action>);
     pub fn next_deadline(&self) -> Option<i64>;
     pub fn reset(&mut self, out: &mut Vec<Action>);
+    pub fn word(&self) -> &str;
+    pub fn suggestions(&self) -> Vec<String>;
+    pub fn accept(&mut self, index: usize, out: &mut Vec<Action>);
+    pub fn forget_word(&mut self);
 }
 ```
 
@@ -72,7 +76,7 @@ Do not add dictionary-based correction. Changing `ls` or a variable name is wors
 | Space | On release before `hold_ms` |
 | Backspace and arrows | On touch-down, then repeats |
 | Esc, Tab, Enter | On release, no repeat |
-| Modifiers, `SYM`, `ABC` | On touch-down |
+| Modifiers, the Linux key, `ABC` | On touch-down |
 
 **Fast typing:** if a second finger lands while a character key is still down, fire the first key immediately, then track the second. Output must follow touch-down order. The first finger's later release does nothing. A new touch also stops a repeating key.
 
@@ -112,7 +116,7 @@ Cursor --release or cancel--> Idle, type nothing
 
 - On entering `Cursor`, use the finger's current position as the new origin. Earlier movement must not cause a jump. Send one haptic action.
 - If a release from before the deadline arrives after the timer ran, treat it as a tap.
-- The whole keyboard becomes the tracking area. Ignore other fingers until the gesture ends.
+- The whole keyboard becomes the tracking area. Ignore other fingers until the gesture ends, except on modifier keys. Those apply to the steps that follow, so holding or tapping `Shift` selects text.
 - Process movement in increments of at most 1 dp. Emit one arrow action for each full step and keep the remainder. A slow slide and a fast slide over the same distance give the same number of steps.
 - Measure each step from the furthest point reached in the opposite direction. Reversing then responds after one step, and finger jitter does not lose progress.
 - Lock to one axis so a horizontal slide does not change lines. Once either axis has a full step, choose the one with more travel in dp. Switch only when the other axis has a full step and more travel than the current one since the last step. A step on one axis clears the other.
@@ -120,6 +124,15 @@ Cursor --release or cancel--> Idle, type nothing
 - Moving 4 dp away from the edge stops the repeat until the next step.
 
 Do not add acceleration until basic movement feels right to the user. It makes landing on an exact character harder.
+
+## Suggestions
+
+`suggest.rs` follows the actions the engine returns and keeps only the current word. The word lists are in `src/words`, most useful first.
+
+- A suggestion must start with exactly what was typed, so accepting it only adds characters.
+- After an arrow, a paste, `Tab`, or deleting past the start of the word, the text before the cursor is unknown. Suggest nothing until the next word starts.
+- Commands come first where a shell expects a command.
+- Never learn words. That would mean storing typed text.
 
 ## Required tests
 

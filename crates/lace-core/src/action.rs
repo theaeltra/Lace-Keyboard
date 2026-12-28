@@ -116,6 +116,8 @@ pub enum Action {
     /// A key is now drawn as pressed. The value is its index in the layout.
     Press(usize),
     Release(usize),
+    /// Whether lifting the finger now would type the key's corner symbol.
+    Flick(usize, bool),
     Layer(Layer),
     Modifier(Modifier, ModifierState),
     CursorMode(bool),

@@ -6,6 +6,7 @@ mod cursor;
 mod engine;
 mod layout;
 mod modifiers;
+mod suggest;
 
 pub use action::{Action, Haptic, Key, Layer, Modifier, ModifierState, Mods, NamedKey};
 pub use config::Config;

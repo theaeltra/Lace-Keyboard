@@ -23,6 +23,7 @@ import android.widget.Toast
 class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     private val handler = Handler(Looper.getMainLooper())
     private val tick = Runnable { runEngine { NativeEngine.tick(it, SystemClock.uptimeMillis()) } }
+    private val checkWord = Runnable { if (cursorLeftWord()) forgetWord() }
 
     /** 0 when there is no engine. */
     private var engine = 0L
@@ -33,6 +34,11 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     private var isTerminal = false
     private var hasSelection = false
     private var cursorMode = false
+    private var isPassword = false
+    private var allowSuggestions = false
+
+    /** The word the engine is following. Never stored or logged. */
+    private var word = ""
 
     override fun onCreateInputView(): View {
         keyboard = null
@@ -56,7 +62,10 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) it.isNavigationBarContrastEnforced = false
         }
         val root = layoutInflater.inflate(R.layout.keyboard, null) as ViewGroup
-        keyboard = KeyboardView(this, layout, this).also { root.addView(it, 0) }
+        keyboard = KeyboardView(this, layout, this).also {
+            it.showPreviews = !isPassword
+            root.addView(it, 0)
+        }
         pastePanel = root.findViewById<View>(R.id.paste_panel).also { it.setBackgroundColor(layout.colors.background) }
         root.findViewById<Button>(R.id.paste_confirm).setOnClickListener {
             val text = pendingPaste
@@ -82,8 +91,25 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
         super.onStartInput(info, restarting)
         isTerminal = info.inputType and InputType.TYPE_MASK_CLASS == 0
         hasSelection = info.initialSelStart != info.initialSelEnd
+        isPassword = !isTerminal && isPasswordType(info.inputType)
+        allowSuggestions = isTerminal ||
+            (!isPassword && info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0)
+        keyboard?.showPreviews = !isPassword
         // Apps can restart input in the same field between two fast key presses.
-        if (!restarting) resetEngine()
+        if (restarting) refreshSuggestions() else resetEngine()
+    }
+
+    private fun isPasswordType(inputType: Int): Boolean {
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        return when (inputType and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_TEXT ->
+                variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                    variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                    variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+
+            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
+        }
     }
 
     override fun onUpdateSelection(
@@ -96,6 +122,18 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         hasSelection = newSelStart != newSelEnd
+        // Waits for a pause, because key presses still on their way look like a mismatch.
+        handler.removeCallbacks(checkWord)
+        if (allowSuggestions && !isTerminal) handler.postDelayed(checkWord, WORD_CHECK_DELAY_MS)
+    }
+
+    /** True if a tap or the app moved the cursor away from the word Lace is following. */
+    private fun cursorLeftWord(): Boolean {
+        if (hasSelection) return true
+        val before = currentInputConnection?.getTextBeforeCursor(word.length + 1, 0) ?: return false
+        if (!before.endsWith(word)) return true
+        val previous = before.getOrNull(before.length - word.length - 1) ?: return false
+        return previous.isLetterOrDigit() || previous == '_'
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -124,16 +162,35 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
         }
     }
 
-    private fun resetEngine() {
-        closePastePanel()
-        runEngine { NativeEngine.reset(it) }
+    override fun onSuggestion(index: Int) {
+        if (!isTerminal && cursorLeftWord()) return forgetWord()
+        vibrate(Protocol.HAPTIC_KEY_PRESS)
+        runEngine { NativeEngine.accept(it, index) }
     }
 
-    private inline fun runEngine(call: (Long) -> IntArray?) {
+    private fun resetEngine() {
+        handler.removeCallbacks(checkWord)
+        closePastePanel()
+        runEngine(refresh = true) { NativeEngine.reset(it) }
+    }
+
+    private fun forgetWord() {
+        runEngine(refresh = true) {
+            NativeEngine.forgetWord(it)
+            null
+        }
+    }
+
+    private fun refreshSuggestions() = runEngine(refresh = true) { null }
+
+    /** Suggestions can only change with an action, unless [refresh] says otherwise. */
+    private inline fun runEngine(refresh: Boolean = false, call: (Long) -> IntArray?) {
         val handle = engine
         if (handle == 0L) return
+        var typed: List<String>? = null
         val actions = try {
             val result = call(handle)
+            if (refresh || result != null) typed = NativeEngine.suggestions(handle).split('\n')
             handler.removeCallbacks(tick)
             val deadline = NativeEngine.nextDeadline(handle)
             if (deadline != Protocol.NO_DEADLINE) handler.postAtTime(tick, deadline)
@@ -144,6 +201,10 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
             return onEngineFailed()
         }
         if (actions != null) perform(actions)
+        if (typed != null) {
+            word = typed.first()
+            keyboard?.showSuggestions(if (allowSuggestions) typed.drop(1) else emptyList())
+        }
     }
 
     private fun onEngineFailed() {
@@ -154,7 +215,9 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
 
     private fun discardEngine() {
         handler.removeCallbacks(tick)
+        handler.removeCallbacks(checkWord)
         cursorMode = false
+        word = ""
         val handle = engine
         engine = 0L
         if (handle == 0L) return
@@ -297,5 +360,9 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     private fun closePastePanel() {
         pendingPaste = null
         pastePanel?.visibility = View.GONE
+    }
+
+    private companion object {
+        const val WORD_CHECK_DELAY_MS = 150L
     }
 }

@@ -54,7 +54,7 @@
             android:gravity="top"
             android:hint="@string/setup_try"
             android:importantForAutofill="no"
-            android:inputType="textMultiLine|textNoSuggestions"
+            android:inputType="textMultiLine"
             android:minLines="4" />
     </LinearLayout>
 </ScrollView>

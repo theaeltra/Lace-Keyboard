@@ -7,26 +7,32 @@
   "colors": {
     "background": "#17141A",
     "key": "#2F2A35",
-    "keyModifier": "#231F29",
     "keyPressed": "#4A4253",
     "accent": "#F2A7B5",
     "onAccent": "#2A1219",
     "label": "#F5F0E8",
     "hint": "#B5AABF"
   },
+  "styles": {
+    "modifier": { "key": "#3A2D4B", "label": "#DEC9F8" },
+    "danger": { "key": "#4C2732", "label": "#F9B8C3" },
+    "navigation": { "key": "#21354B", "label": "#ACD1F6" },
+    "accent": { "key": "#F2A7B5", "label": "#2A1219" }
+  },
+  "suggestionBarDp": 38,
   "rows": [
     {
       "heightDp": 40,
       "keys": [
-        { "id": "esc", "w": 1.2, "label": "ESC", "style": "modifier" },
+        { "id": "esc", "w": 1.2, "label": "ESC", "style": "danger" },
         { "id": "tab", "w": 1.2, "label": "TAB", "style": "modifier" },
         { "id": "alt", "w": 1.2, "label": "ALT", "style": "modifier" },
-        { "id": "slash", "w": 1.2, "label": "/", "style": "modifier" },
-        { "id": "minus", "w": 1.2, "label": "-", "style": "modifier" },
-        { "id": "left", "w": 1, "icon": "left", "style": "modifier", "sym": { "id": "home", "label": "HOME" } },
-        { "id": "down", "w": 1, "icon": "down", "style": "modifier", "sym": { "id": "pgdn", "label": "PGDN" } },
-        { "id": "up", "w": 1, "icon": "up", "style": "modifier", "sym": { "id": "pgup", "label": "PGUP" } },
-        { "id": "right", "w": 1, "icon": "right", "style": "modifier", "sym": { "id": "end", "label": "END" } }
+        { "id": "slash", "w": 1.2, "label": "/" },
+        { "id": "minus", "w": 1.2, "label": "-" },
+        { "id": "left", "w": 1, "icon": "left", "style": "navigation", "sym": { "id": "home", "label": "HOME" } },
+        { "id": "down", "w": 1, "icon": "down", "style": "navigation", "sym": { "id": "pgdn", "label": "PGDN" } },
+        { "id": "up", "w": 1, "icon": "up", "style": "navigation", "sym": { "id": "pgup", "label": "PGUP" } },
+        { "id": "right", "w": 1, "icon": "right", "style": "navigation", "sym": { "id": "end", "label": "END" } }
       ]
     },
     {
@@ -85,17 +91,16 @@
         { "id": "b", "w": 1, "label": "b", "sym": { "id": "forward_delete", "label": "DEL" } },
         { "id": "n", "w": 1, "label": "n", "flick": "(", "sym": { "label": "(" } },
         { "id": "m", "w": 1, "label": "m", "flick": ")", "sym": { "label": ")" } },
-        { "id": "backspace", "w": 1.5, "icon": "backspace", "style": "modifier" }
+        { "id": "backspace", "w": 1.5, "icon": "backspace", "style": "danger" }
       ]
     },
     {
       "heightDp": 54,
       "keys": [
         { "id": "ctrl", "w": 1.5, "label": "CTRL", "style": "modifier" },
-        { "id": "sym", "w": 1.25, "label": "SYM", "style": "modifier", "sym": { "id": "abc", "label": "ABC" } },
-        { "id": "comma", "w": 1, "label": ",", "flick": ";", "sym": { "label": ",", "flick": ";" } },
-        { "id": "space", "w": 3.75, "icon": "space", "role": "trackpad" },
-        { "id": "period", "w": 1, "label": ".", "flick": ":", "sym": { "label": ".", "flick": ":" } },
+        { "id": "sym", "w": 1.25, "icon": "linux", "style": "modifier", "sym": { "id": "abc", "label": "ABC" } },
+        { "id": "space", "w": 4.75, "icon": "space", "role": "trackpad" },
+        { "id": "period", "w": 1, "label": ".", "flick": ",", "sym": { "label": ",", "flick": "." } },
         { "id": "enter", "w": 1.5, "icon": "enter", "style": "accent" }
       ]
     }

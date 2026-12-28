@@ -37,7 +37,8 @@ Kotlin handles only what Android requires: the service lifecycle, drawing, hapti
 - Return `false` from `onEvaluateFullscreenMode`, or landscape typing covers the terminal.
 - Reset the engine in `onFinishInput`, `onFinishInputView`, and `onStartInput`, but not when `restarting` is true. Apps can restart input in the same field between two fast key presses, and a reset would drop touches.
 - Create a new engine in `onCreateInputView`. Rotation recreates the view without calling `onFinishInput`, and `reset` keeps the layer and locked modifiers, which the new view would not show.
-- Pad the bottom of the view using navigation bar insets, so the space bar stays clear of the gesture area. Do not assume a fixed inset.
+- Pad the bottom of the view using system bar insets, not only navigation bars. Android draws its own hide and switch buttons below the keyboard, and reports them as a caption bar. Keep at least 48 dp plus a small gap whenever there is an inset.
+- Show suggestions in terminals and in fields that are not passwords and do not set `TYPE_TEXT_FLAG_NO_SUGGESTIONS`. In normal fields, check the text before the cursor after `onUpdateSelection` and before accepting, and call `forgetWord` if the cursor left the word.
 - Get `currentInputConnection` for each action. Do not cache it, and handle `null`.
 - Forward every pointer in `ACTION_MOVE`. On `ACTION_CANCEL`, cancel all of them.
 - Use `performHapticFeedback` rather than requesting `VIBRATE`.
@@ -125,6 +126,9 @@ internal object NativeEngine {
     external fun tick(handle: Long, nowMs: Long): IntArray?
     external fun nextDeadline(handle: Long): Long
     external fun reset(handle: Long): IntArray?
+    external fun suggestions(handle: Long): String
+    external fun accept(handle: Long, index: Int): IntArray?
+    external fun forgetWord(handle: Long)
 }
 ```
 
@@ -147,3 +151,6 @@ Hide Termux's own extra keys with Volume Up + K, then check:
 5. In Neovim, sliding on the space bar moves in all four directions.
 6. In a normal text field, typing, Backspace, and cursor control work.
 7. Rotating the screen and switching apps leaves no stuck key or modifier.
+8. The last row stays clear of the system's hide and switch buttons.
+9. Tapping a suggestion adds only the rest of the word and a space. Password fields show no suggestions or previews.
+10. Holding the space bar and `Shift` while sliding selects text in a normal text field.
