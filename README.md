@@ -25,8 +25,9 @@ Lace has two priorities, in this order:
 
 - **Tap** a key for its main character.
 - **Flick up** for the small symbol in its corner.
-- **Tap the Linux key** to turn those same symbols into full-size keys. Each stays in the position it has on the base layer, so there is only one arrangement to learn.
+- **Tap the Lace Code key** (`<|>`) to turn those same symbols into full-size keys. Each stays in the position it has on the base layer, so there is only one arrangement to learn.
 - **`Ctrl`, `Alt`, `Shift`:** tap for the next key only, double-tap to lock, or hold while pressing another key.
+- **Tap the emoji key** to pick emoji by category. `ABC` returns to the keys.
 - **Arrow keys** become `Home`, `PgDn`, `PgUp`, and `End` on the symbol layer.
 
 Each group of special keys has its own color: modifiers are purple, arrows blue, `Esc` and `Backspace` red, and `Enter` pink.
@@ -42,6 +43,8 @@ The keyboard is 340 dp tall on a 360 dp wide screen, including the 38 dp suggest
 A bubble shows the character you are about to type, and changes color when a flick will type the corner symbol instead.
 
 The bar above the keys suggests longer words that start with what you typed, from built-in lists of commands, code, English, and Indonesian words. Tapping one types the rest and a space. Nothing is corrected automatically, and Lace does not learn or store your words.
+
+To turn suggestions off, open the Lace app and use the **Word suggestions** switch. This also removes the bar, making the keyboard 38 dp shorter.
 
 ## Space bar cursor control
 
@@ -73,7 +76,7 @@ Selection also depends on the program. It works in normal text fields. A plain s
 
 Keep another keyboard installed as a fallback. Lace asks for no permissions; see [`PRIVACY.md`](PRIVACY.md) for how it handles what you type.
 
-Landscape currently uses a squeezed version of the portrait layout, and there is no settings screen.
+Landscape currently uses a squeezed version of the portrait layout, and the only setting is the suggestion switch.
 
 ## Architecture
 
@@ -133,4 +136,4 @@ This always writes SVG files. PNG files are also written if Node can find `@resv
 
 Copyright 2026 Dhia Dhaifullah. Lace Keyboard is available under the [Apache License 2.0](LICENSE).
 
-The Linux key is a simplified drawing of Tux, the Linux mascot created by Larry Ewing.
+The emoji list comes from the [Unicode emoji data](https://unicode.org/Public/emoji/16.0/emoji-test.txt), © Unicode, Inc., under the [Unicode License](https://www.unicode.org/license.txt).

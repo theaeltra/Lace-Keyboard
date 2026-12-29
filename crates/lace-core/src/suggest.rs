@@ -55,7 +55,7 @@ impl Suggester {
             match *action {
                 Action::Text(c) => self.typed(c),
                 Action::Key { key, mods } => self.pressed(key, mods),
-                Action::Paste => self.forget(),
+                Action::Paste | Action::Emoji => self.forget(),
                 _ => {}
             }
         }

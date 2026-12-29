@@ -75,8 +75,8 @@ Do not add dictionary-based correction. Changing `ls` or a variable name is wors
 | Letters, digits, symbols | On release, since it may become a flick |
 | Space | On release before `hold_ms` |
 | Backspace and arrows | On touch-down, then repeats |
-| Esc, Tab, Enter | On release, no repeat |
-| Modifiers, the Linux key, `ABC` | On touch-down |
+| Esc, Tab, Enter, emoji | On release, no repeat |
+| Modifiers, the Lace Code key, `ABC` | On touch-down |
 
 **Fast typing:** if a second finger lands while a character key is still down, fire the first key immediately, then track the second. Output must follow touch-down order. The first finger's later release does nothing. A new touch also stops a repeating key.
 

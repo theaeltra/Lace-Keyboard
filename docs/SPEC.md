@@ -17,7 +17,7 @@ When requirements compete, prefer them in this order:
 ### Out of scope
 
 - Autocorrect, learning words from the user, and swipe typing
-- Emoji, stickers, and GIFs
+- Stickers and GIFs
 - Voice input
 - Cloud sync, accounts, and analytics
 - Layouts other than QWERTY, for the first version
@@ -44,7 +44,7 @@ Use these IDs in tests, issues, and commits.
 | LAY-2 | `Esc`, `Tab`, `Ctrl`, `Alt`, arrows, and digits are visible on the base layer. |
 | LAY-3 | All 32 ASCII symbols can be typed from both layers. |
 | LAY-4 | A symbol flicked from a key on the base layer is on that same key on the symbol layer. |
-| LAY-5 | The Linux key switches to the symbol layer, which stays open until `ABC` is tapped. |
+| LAY-5 | The Lace Code key switches to the symbol layer, which stays open until `ABC` is tapped. |
 | LAY-6 | No key is covered by or touching the system navigation area, including the keyboard buttons Android draws there. |
 | LAY-7 | Modifiers, arrows, `Esc` and `Backspace`, and `Enter` each have their own color. |
 
@@ -101,8 +101,19 @@ The same applies to selection: Lace sends `Shift` + arrow. Normal text fields se
 | SUG-4 | If Lace cannot tell what is before the cursor, it shows nothing until the next word starts. |
 | SUG-5 | The bar stays empty in password fields and in fields that ask for no suggestions. Terminals always get suggestions, because they do not say what they are showing. |
 | SUG-6 | The bar keeps its height when empty, so the app above does not resize while typing. |
+| SUG-7 | Suggestions can be turned on or off in the Lace app and are on by default. Turning them off removes the bar. The change applies right away. |
 
 A terminal does not tell the keyboard when a program is asking for a password, so suggestions can appear there too.
+
+### Emoji
+
+| ID | Requirement |
+| --- | --- |
+| EMO-1 | The emoji key opens a picker on both layers. It types nothing by itself. |
+| EMO-2 | Tapping an emoji types it and keeps the picker open. `ABC` returns to the keys. |
+| EMO-3 | The picker has the same height as the keyboard, groups emoji by category, and hides emoji the phone cannot draw. |
+| EMO-4 | The picker has a delete key that repeats while held. |
+| EMO-5 | Lace does not remember which emoji were picked. Skin tones are not offered. |
 
 ### Paste
 
@@ -141,7 +152,7 @@ The first version is ready for daily use when:
 - the engine tests and the phone checklist in the [`lace-android-ime`](../.agents/skills/lace-android-ime/SKILL.md) skill pass;
 - the user can edit code in Termux without switching to another keyboard.
 
-A landscape layout and a settings screen come later. Until then, landscape uses the portrait layout without the suggestion bar, squeezed to at most 55% of the screen height.
+A landscape layout and more settings come later. For now, the only setting is the suggestion switch. Until then, landscape uses the portrait layout without the suggestion bar, squeezed to at most 55% of the screen height.
 
 ## Open questions
 
@@ -149,4 +160,4 @@ Ask the user before settling these:
 
 - Should locked modifiers and the symbol layer stay active when switching to another text field?
 - What should the landscape layout look like?
-- Which settings are needed besides height, timing, and sensitivity?
+- Which settings are needed besides suggestions, height, timing, and sensitivity?

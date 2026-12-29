@@ -77,9 +77,20 @@ internal class KeyboardView(
         resources.configuration.screenHeightDp * MAX_SCREEN_SHARE / layout.heightDp,
     )
 
-    private val barDp = layout.suggestionBarDp.takeIf {
+    private val fullBarDp = layout.suggestionBarDp.takeIf {
         it + layout.heightDp <= resources.configuration.screenHeightDp * MAX_SCREEN_SHARE
     } ?: 0f
+
+    private var barDp = fullBarDp
+
+    /** False when suggestions are turned off, which gives the space back to the app. */
+    var showBar = true
+        set(value) {
+            field = value
+            barDp = if (value) fullBarDp else 0f
+            requestLayout()
+            invalidate()
+        }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -429,7 +440,7 @@ internal class KeyboardView(
             for (i in -3..3) canvas.drawCircle(x + i * 9f, y, 1.4f, fill)
             return
         }
-        if (name == "linux") return drawTux(canvas, x, y, color ushr 24)
+        if (name == "lace-code") return drawLaceCode(canvas, x, y, color ushr 24)
         val path = ICONS[name] ?: return
         stroke.color = color
         stroke.strokeWidth = if (name == "enter") 2f else 1.8f
@@ -439,17 +450,18 @@ internal class KeyboardView(
         canvas.restore()
     }
 
-    private fun drawTux(canvas: Canvas, x: Float, y: Float, alpha: Int) {
+    private fun drawLaceCode(canvas: Canvas, x: Float, y: Float, alpha: Int) {
         // One layer, so the overlapping shapes do not show through each other when dimmed.
-        canvas.saveLayerAlpha(x - 12f, y - 14f, x + 12f, y + 14f, alpha)
-        for (i in TUX_COLORS.indices) {
-            val centerX = x + TUX_SHAPES[i * 4]
-            val centerY = y + TUX_SHAPES[i * 4 + 1]
-            val radiusX = TUX_SHAPES[i * 4 + 2]
-            val radiusY = TUX_SHAPES[i * 4 + 3]
-            fill.color = TUX_COLORS[i]
-            canvas.drawOval(centerX - radiusX, centerY - radiusY, centerX + radiusX, centerY + radiusY, fill)
-        }
+        canvas.saveLayerAlpha(x - 14f, y - 14f, x + 14f, y + 14f, alpha)
+        canvas.translate(x, y)
+        canvas.scale(LACE_CODE_SCALE, LACE_CODE_SCALE)
+        fill.color = LACE_CODE_BACKGROUND
+        canvas.drawRoundRect(-36f, -36f, 36f, 36f, 17f, 17f, fill)
+        stroke.strokeWidth = 6f
+        stroke.color = LACE_CODE_PINK
+        canvas.drawPath(LACE_CODE_BRACKETS, stroke)
+        stroke.color = LACE_CODE_WHITE
+        canvas.drawLine(0f, -12f, 0f, 12f, stroke)
         canvas.restore()
     }
 
@@ -474,28 +486,14 @@ internal class KeyboardView(
         const val PREVIEW_IN_MS = 80L
         const val PREVIEW_OUT_MS = 90L
 
-        private const val TUX_BLACK = 0xFF0C0A0E.toInt()
-        private const val TUX_WHITE = 0xFFF5F0E8.toInt()
-        private const val TUX_YELLOW = 0xFFF4B942.toInt()
-
-        /** Feet, body, head, belly, eyes, pupils, beak. */
-        val TUX_COLORS = intArrayOf(
-            TUX_YELLOW, TUX_YELLOW, TUX_BLACK, TUX_BLACK, TUX_WHITE,
-            TUX_WHITE, TUX_WHITE, TUX_BLACK, TUX_BLACK, TUX_YELLOW,
-        )
-
-        /** Center x, center y, radius x, and radius y for each color. */
-        val TUX_SHAPES = floatArrayOf(
-            -4.2f, 10f, 4f, 2f,
-            4.2f, 10f, 4f, 2f,
-            0f, 3f, 8f, 8.2f,
-            0f, -6f, 5.2f, 5.6f,
-            0f, 4.4f, 5.4f, 6.2f,
-            -1.9f, -6.6f, 1.7f, 2.1f,
-            1.9f, -6.6f, 1.7f, 2.1f,
-            -1.5f, -6.2f, 0.8f, 1f,
-            1.5f, -6.2f, 0.8f, 1f,
-            0f, -3.4f, 2.5f, 1.4f,
+        /** The Lace Code app icon is 72 units wide and drawn at 26 dp. */
+        const val LACE_CODE_SCALE = 26f / 72f
+        const val LACE_CODE_BACKGROUND = 0xFF1F1F1F.toInt()
+        const val LACE_CODE_PINK = 0xFFF2A7B5.toInt()
+        const val LACE_CODE_WHITE = 0xFFF5F0E8.toInt()
+        val LACE_CODE_BRACKETS = icon(
+            floatArrayOf(-10f, -14f, -24f, 0f, -10f, 14f),
+            floatArrayOf(10f, -14f, 24f, 0f, 10f, 14f),
         )
 
         /** Each icon is a list of lines, centered on 0,0. */
@@ -513,6 +511,11 @@ internal class KeyboardView(
                 floatArrayOf(0f, -3f, 6f, 3f),
                 floatArrayOf(6f, -3f, 0f, 3f),
             ),
+            "emoji" to icon(floatArrayOf(-3f, -3f, -3f, -2f), floatArrayOf(3f, -3f, 3f, -2f)).apply {
+                addCircle(0f, 0f, 9f, Path.Direction.CW)
+                moveTo(-4f, 2.5f)
+                quadTo(0f, 6.5f, 4f, 2.5f)
+            },
         )
 
         fun icon(vararg lines: FloatArray) = Path().apply {

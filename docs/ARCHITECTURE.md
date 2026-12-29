@@ -77,6 +77,10 @@ With `Ctrl` or `Alt` active, the service sends a key event with modifier flags i
 3. Touches that start in the bar never reach the engine as touches. Tapping a word calls `accept`, which returns the remaining characters to type.
 4. In normal text fields, the service compares the word with the text before the cursor. If they differ, it tells the engine to forget the word. Terminals have no text to compare.
 
+### Picking emoji
+
+The engine returns an action when the emoji key is tapped. The service then shows `EmojiPanel` over the keys and sends each pick with `commitText`. The engine forgets the current word, because it does not see what is picked. The emoji come from `app/src/main/assets/emoji.txt`, with one category per line.
+
 The engine never reads the clock or waits. After every call, the app asks for `next_deadline` and reschedules its callback.
 
 ## Layout data

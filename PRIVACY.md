@@ -4,7 +4,8 @@ A keyboard sees everything you type. Lace is built so that none of it leaves the
 
 - **No permissions.** Lace does not request `INTERNET` or any other permission. The build fails if the APK contains one.
 - **No storage or logs.** Typed text, key names, touch positions, and clipboard content are never saved or logged.
-- **No learning.** Suggestions come from word lists built into the app. Only the word you are typing is kept, in memory, to find matches.
+- **No learning.** Suggestions come from word lists built into the app. Only the word you are typing is kept, in memory, to find matches. You can turn suggestions off in the Lace app. The emoji picker does not remember what you pick.
+- **One saved setting.** Lace stores only whether suggestions are on.
 - **Clipboard only on request.** Lace reads the clipboard only when you press `PASTE`.
 - **No accounts, analytics, or ads.**
 

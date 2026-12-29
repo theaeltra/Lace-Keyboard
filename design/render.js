@@ -29,23 +29,19 @@ const arrow = {
   down: (x, y, s) => `M${x} ${y - s}V${y + s}M${x - s * 0.75} ${y + s * 0.25}L${x} ${y + s}L${x + s * 0.75} ${y + s * 0.25}`,
 }
 
-// Tux as [color, x, y, radiusX, radiusY], centered on 0,0.
-const TUX = [
-  ['#F4B942', -4.2, 10, 4, 2],
-  ['#F4B942', 4.2, 10, 4, 2],
-  ['#0C0A0E', 0, 3, 8, 8.2],
-  ['#0C0A0E', 0, -6, 5.2, 5.6],
-  ['#F5F0E8', 0, 4.4, 5.4, 6.2],
-  ['#F5F0E8', -1.9, -6.6, 1.7, 2.1],
-  ['#F5F0E8', 1.9, -6.6, 1.7, 2.1],
-  ['#0C0A0E', -1.5, -6.2, 0.8, 1],
-  ['#0C0A0E', 1.5, -6.2, 0.8, 1],
-  ['#F4B942', 0, -3.4, 2.5, 1.4],
-]
+// The Lace Code app icon, from its docs/logo.svg, drawn 26 dp wide and centered on 0,0.
+const LACE_CODE =
+  '<rect x="-36" y="-36" width="72" height="72" rx="17" fill="#1F1F1F"/>' +
+  '<g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M-10-14-24 0l14 14M10-14 24 0 10 14" stroke="#F2A7B5"/><path d="M0-12v24" stroke="#F5F0E8"/></g>'
 
 function icon(name, x, y, color) {
-  if (name === 'linux')
-    return TUX.map(([fill, dx, dy, rx, ry]) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`).join('')
+  if (name === 'lace-code') return `<g transform="translate(${x} ${y}) scale(${26 / 72})">${LACE_CODE}</g>`
+  if (name === 'emoji')
+    return (
+      `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${color}" stroke-width="1.8"/>` +
+      stroke(`M${x - 3} ${y - 3}V${y - 2}M${x + 3} ${y - 3}V${y - 2}M${x - 4} ${y + 2.5}Q${x} ${y + 6.5} ${x + 4} ${y + 2.5}`, color)
+    )
   if (arrow[name]) return stroke(arrow[name](x, y, 6), color)
   if (name === 'shift')
     return stroke(`M${x} ${y - 9}L${x + 9} ${y}H${x + 4.5}V${y + 7.5}H${x - 4.5}V${y}H${x - 9}Z`, color)

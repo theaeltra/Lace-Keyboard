@@ -98,8 +98,9 @@
       "heightDp": 54,
       "keys": [
         { "id": "ctrl", "w": 1.5, "label": "CTRL", "style": "modifier" },
-        { "id": "sym", "w": 1.25, "icon": "linux", "style": "modifier", "sym": { "id": "abc", "label": "ABC" } },
-        { "id": "space", "w": 4.75, "icon": "space", "role": "trackpad" },
+        { "id": "sym", "w": 1.25, "icon": "lace-code", "style": "modifier", "sym": { "id": "abc", "label": "ABC" } },
+        { "id": "emoji", "w": 1, "icon": "emoji", "style": "modifier" },
+        { "id": "space", "w": 3.75, "icon": "space", "role": "trackpad" },
         { "id": "period", "w": 1, "label": ".", "flick": ",", "sym": { "label": ",", "flick": "." } },
         { "id": "enter", "w": 1.5, "icon": "enter", "style": "accent" }
       ]

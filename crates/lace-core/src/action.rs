@@ -113,6 +113,8 @@ pub enum Action {
         mods: Mods,
     },
     Paste,
+    /// Open the emoji picker.
+    Emoji,
     /// A key is now drawn as pressed. The value is its index in the layout.
     Press(usize),
     Release(usize),

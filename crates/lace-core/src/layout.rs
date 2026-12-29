@@ -14,6 +14,7 @@ pub enum Binding {
     Modifier(Modifier),
     Layer(Layer),
     Paste,
+    Emoji,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -267,6 +268,7 @@ fn special(id: &str) -> Option<Binding> {
         "sym" => return Some(Binding::Layer(Layer::Symbols)),
         "abc" => return Some(Binding::Layer(Layer::Base)),
         "paste" => return Some(Binding::Paste),
+        "emoji" => return Some(Binding::Emoji),
         "esc" => NamedKey::Escape,
         "tab" => NamedKey::Tab,
         "enter" => NamedKey::Enter,

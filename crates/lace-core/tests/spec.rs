@@ -121,6 +121,7 @@ fn describe(action: &Action) -> Option<String> {
     let (key, mods) = match action {
         Action::Text(character) => return Some(character.to_string()),
         Action::Paste => return Some("<Paste>".into()),
+        Action::Emoji => return Some("<Emoji>".into()),
         Action::Key { key, mods } => (key, mods),
         _ => return None,
     };
@@ -142,7 +143,7 @@ fn lay_1_layout_matches_the_design_file() {
     let layout = Layout::from_json(LAYOUT).unwrap();
     assert_eq!(layout.height_dp(), 302.0);
     assert_eq!(layout.reference_width_dp(), WIDTH);
-    assert_eq!(layout.keys().len(), 52);
+    assert_eq!(layout.keys().len(), 53);
 }
 
 #[test]
@@ -215,6 +216,18 @@ fn lay_5_symbol_layer_stays_open_until_abc() {
         keyboard.tap(id);
     }
     assert_eq!(keyboard.typed(), "++u");
+}
+
+#[test]
+fn emo_1_the_emoji_key_opens_the_picker_on_both_layers() {
+    let mut keyboard = Keyboard::new();
+    type_keys(&mut keyboard, "gi");
+    keyboard.tap("emoji");
+    assert_eq!(keyboard.typed(), "gi<Emoji>");
+    assert_eq!(keyboard.engine.word(), "");
+    keyboard.tap("sym");
+    keyboard.tap("emoji");
+    assert_eq!(keyboard.typed(), "<Emoji>");
 }
 
 #[test]

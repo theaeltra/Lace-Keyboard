@@ -6,6 +6,8 @@
     <string name="setup_choose">2. Choose Lace</string>
     <string name="setup_note">Keep another keyboard installed in case Lace has a problem.</string>
     <string name="setup_try">Try typing here</string>
+    <string name="setup_suggestions">Word suggestions</string>
+    <string name="emoji_backspace">Delete</string>
     <plurals name="paste_message">
         <item quantity="one">Paste %d line? The terminal may run it right away.</item>
         <item quantity="other">Paste %d lines? The terminal may run them right away.</item>

@@ -13,6 +13,7 @@ internal object Protocol {
     const val CURSOR_MODE = 8
     const val HAPTIC = 9
     const val FLICK = 10
+    const val EMOJI = 11
 
     const val KEY_ESCAPE = 0
     const val KEY_TAB = 1

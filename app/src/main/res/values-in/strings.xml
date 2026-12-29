@@ -5,6 +5,8 @@
     <string name="setup_choose">2. Pilih Lace</string>
     <string name="setup_note">Tetap pasang keyboard lain untuk berjaga-jaga kalau Lace bermasalah.</string>
     <string name="setup_try">Coba ketik di sini</string>
+    <string name="setup_suggestions">Saran kata</string>
+    <string name="emoji_backspace">Hapus</string>
     <plurals name="paste_message">
         <item quantity="other">Tempel %d baris? Terminal bisa langsung menjalankannya.</item>
     </plurals>

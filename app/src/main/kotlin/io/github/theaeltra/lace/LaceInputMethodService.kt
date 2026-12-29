@@ -1,6 +1,7 @@
 package io.github.theaeltra.lace
 
 import android.content.ClipboardManager
+import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
@@ -20,7 +21,7 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 
-class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
+class LaceInputMethodService : InputMethodService(), KeyboardView.Listener, EmojiPanel.Listener {
     private val handler = Handler(Looper.getMainLooper())
     private val tick = Runnable { runEngine { NativeEngine.tick(it, SystemClock.uptimeMillis()) } }
     private val checkWord = Runnable { if (cursorLeftWord()) forgetWord() }
@@ -30,19 +31,42 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     private var keyboard: KeyboardView? = null
     private var pastePanel: View? = null
     private var pendingPaste: String? = null
+    private var emojiPanel: EmojiPanel? = null
 
     private var isTerminal = false
     private var hasSelection = false
     private var cursorMode = false
     private var isPassword = false
-    private var allowSuggestions = false
+    private var fieldAllowsSuggestions = false
+    private var suggestionsOn = true
+    private val allowSuggestions get() = suggestionsOn && fieldAllowsSuggestions
+
+    private val preferences by lazy { Preferences.open(this) }
+
+    /** Kept in a field, because Android holds this listener weakly. */
+    private val onPreferenceChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        readPreferences()
+        refreshSuggestions()
+    }
 
     /** The word the engine is following. Never stored or logged. */
     private var word = ""
 
+    override fun onCreate() {
+        super.onCreate()
+        readPreferences()
+        preferences.registerOnSharedPreferenceChangeListener(onPreferenceChanged)
+    }
+
+    private fun readPreferences() {
+        suggestionsOn = preferences.getBoolean(Preferences.SUGGESTIONS, true)
+        keyboard?.showBar = suggestionsOn
+    }
+
     override fun onCreateInputView(): View {
         keyboard = null
         pastePanel = null
+        emojiPanel = null
         pendingPaste = null
         // Rotation recreates the view, and a new engine keeps both in the same state.
         discardEngine()
@@ -64,7 +88,12 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
         val root = layoutInflater.inflate(R.layout.keyboard, null) as ViewGroup
         keyboard = KeyboardView(this, layout, this).also {
             it.showPreviews = !isPassword
+            it.showBar = suggestionsOn
             root.addView(it, 0)
+        }
+        emojiPanel = EmojiPanel(this, layout.colors, this).also {
+            it.visibility = View.GONE
+            root.addView(it)
         }
         pastePanel = root.findViewById<View>(R.id.paste_panel).also { it.setBackgroundColor(layout.colors.background) }
         root.findViewById<Button>(R.id.paste_confirm).setOnClickListener {
@@ -92,7 +121,7 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
         isTerminal = info.inputType and InputType.TYPE_MASK_CLASS == 0
         hasSelection = info.initialSelStart != info.initialSelEnd
         isPassword = !isTerminal && isPasswordType(info.inputType)
-        allowSuggestions = isTerminal ||
+        fieldAllowsSuggestions = isTerminal ||
             (!isPassword && info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS == 0)
         keyboard?.showPreviews = !isPassword
         // Apps can restart input in the same field between two fast key presses.
@@ -147,6 +176,7 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     }
 
     override fun onDestroy() {
+        preferences.unregisterOnSharedPreferenceChangeListener(onPreferenceChanged)
         discardEngine()
         super.onDestroy()
     }
@@ -168,9 +198,30 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
         runEngine { NativeEngine.accept(it, index) }
     }
 
+    override fun onEmoji(emoji: String) {
+        vibrate(Protocol.HAPTIC_KEY_PRESS)
+        currentInputConnection?.commitText(emoji, 1)
+        forgetWord()
+    }
+
+    override fun onEmojiBackspace() {
+        vibrate(Protocol.HAPTIC_KEY_PRESS)
+        sendNamedKey(Protocol.KEY_BACKSPACE, 0)
+    }
+
+    override fun onEmojiClosed() {
+        emojiPanel?.visibility = View.GONE
+    }
+
+    private fun openEmojiPanel() {
+        val board = keyboard ?: return
+        emojiPanel?.open(board.height, board.paddingLeft, board.paddingRight, board.paddingBottom)
+    }
+
     private fun resetEngine() {
         handler.removeCallbacks(checkWord)
         closePastePanel()
+        onEmojiClosed()
         runEngine(refresh = true) { NativeEngine.reset(it) }
     }
 
@@ -210,6 +261,7 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
     private fun onEngineFailed() {
         discardEngine()
         keyboard = null
+        emojiPanel = null
         handler.post { setInputView(createErrorView()) }
     }
 
@@ -237,6 +289,7 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener {
                 Protocol.CHAR_KEY -> sendCharKey(value, extra)
                 Protocol.NAMED_KEY -> sendNamedKey(value, extra)
                 Protocol.PASTE -> paste()
+                Protocol.EMOJI -> openEmojiPanel()
                 Protocol.HAPTIC -> vibrate(value)
                 else -> {
                     if (kind == Protocol.CURSOR_MODE) cursorMode = value != 0

@@ -451,6 +451,7 @@ fn fire(binding: Binding, mods: Mods, out: &mut Vec<Action>) {
         Binding::Char(character) => Action::Text(character),
         Binding::Named(key) => named(key, mods),
         Binding::Paste => Action::Paste,
+        Binding::Emoji => Action::Emoji,
         Binding::Modifier(_) | Binding::Layer(_) => return,
     };
     out.push(action);
