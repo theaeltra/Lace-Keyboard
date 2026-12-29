@@ -101,7 +101,7 @@ The same applies to selection: Lace sends `Shift` + arrow. Normal text fields se
 | SUG-4 | If Lace cannot tell what is before the cursor, it shows nothing until the next word starts. |
 | SUG-5 | The bar stays empty in password fields and in fields that ask for no suggestions. Terminals always get suggestions, because they do not say what they are showing. |
 | SUG-6 | The bar keeps its height when empty, so the app above does not resize while typing. |
-| SUG-7 | Suggestions can be turned on or off in the Lace app and are on by default. Turning them off removes the bar. The change applies right away. |
+| SUG-7 | Suggestions can be turned on or off in the LaceKey app and are on by default. Turning them off removes the bar. The change applies right away. |
 
 A terminal does not tell the keyboard when a program is asking for a password, so suggestions can appear there too.
 
@@ -113,7 +113,10 @@ A terminal does not tell the keyboard when a program is asking for a password, s
 | EMO-2 | Tapping an emoji types it and keeps the picker open. `ABC` returns to the keys. |
 | EMO-3 | The picker has the same height as the keyboard, groups emoji by category, and hides emoji the phone cannot draw. |
 | EMO-4 | The picker has a delete key that repeats while held. |
-| EMO-5 | Lace does not remember which emoji were picked. Skin tones are not offered. |
+| EMO-5 | The first tab shows up to 40 recently used emoji, newest first. The picker opens there once there are any. Picks in password fields, or in fields that ask keyboards not to learn, are not saved. |
+| EMO-6 | Emoji can be searched by English or Indonesian words. The keys type into the search, not the app, and the search is never saved. |
+| EMO-7 | While searching, `Enter` picks the first result, and `Esc`, the emoji key, or `✕` returns to the picker. |
+| EMO-8 | Skin tones are not offered. |
 
 ### Paste
 

@@ -29,14 +29,13 @@ const arrow = {
   down: (x, y, s) => `M${x} ${y - s}V${y + s}M${x - s * 0.75} ${y + s * 0.25}L${x} ${y + s}L${x + s * 0.75} ${y + s * 0.25}`,
 }
 
-// The Lace Code app icon, from its docs/logo.svg, drawn 26 dp wide and centered on 0,0.
+// The Lace Code app icon, from its docs/logo.svg, centered on 0,0. The key itself is its background.
 const LACE_CODE =
-  '<rect x="-36" y="-36" width="72" height="72" rx="17" fill="#1F1F1F"/>' +
   '<g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' +
   '<path d="M-10-14-24 0l14 14M10-14 24 0 10 14" stroke="#F2A7B5"/><path d="M0-12v24" stroke="#F5F0E8"/></g>'
 
 function icon(name, x, y, color) {
-  if (name === 'lace-code') return `<g transform="translate(${x} ${y}) scale(${26 / 72})">${LACE_CODE}</g>`
+  if (name === 'lace-code') return `<g transform="translate(${x} ${y}) scale(0.45)">${LACE_CODE}</g>`
   if (name === 'emoji')
     return (
       `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${color}" stroke-width="1.8"/>` +

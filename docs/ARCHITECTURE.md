@@ -79,7 +79,9 @@ With `Ctrl` or `Alt` active, the service sends a key event with modifier flags i
 
 ### Picking emoji
 
-The engine returns an action when the emoji key is tapped. The service then shows `EmojiPanel` over the keys and sends each pick with `commitText`. The engine forgets the current word, because it does not see what is picked. The emoji come from `app/src/main/assets/emoji.txt`, with one category per line.
+The engine returns an action when the emoji key is tapped. The service then shows `EmojiPanel` over the keys and sends each pick with `commitText`. The engine forgets the current word, because it does not see what is picked. The emoji come from `app/src/main/assets/emoji.txt`, with one emoji and its search words per line and a blank line between categories.
+
+While searching, the panel shrinks to a strip above the keys, and the service sends typed text to the panel instead of the app. `EmojiList` does the matching. Recent emoji are kept in `Preferences`.
 
 The engine never reads the clock or waits. After every call, the app asks for `next_deadline` and reschedules its callback.
 

@@ -17,7 +17,8 @@
     "modifier": { "key": "#3A2D4B", "label": "#DEC9F8" },
     "danger": { "key": "#4C2732", "label": "#F9B8C3" },
     "navigation": { "key": "#21354B", "label": "#ACD1F6" },
-    "accent": { "key": "#F2A7B5", "label": "#2A1219" }
+    "accent": { "key": "#F2A7B5", "label": "#2A1219" },
+    "laceCode": { "key": "#1F1F1F", "label": "#F2A7B5" }
   },
   "suggestionBarDp": 38,
   "rows": [
@@ -98,7 +99,7 @@
       "heightDp": 54,
       "keys": [
         { "id": "ctrl", "w": 1.5, "label": "CTRL", "style": "modifier" },
-        { "id": "sym", "w": 1.25, "icon": "lace-code", "style": "modifier", "sym": { "id": "abc", "label": "ABC" } },
+        { "id": "sym", "w": 1.25, "icon": "lace-code", "style": "laceCode", "sym": { "id": "abc", "label": "ABC" } },
         { "id": "emoji", "w": 1, "icon": "emoji", "style": "modifier" },
         { "id": "space", "w": 3.75, "icon": "space", "role": "trackpad" },
         { "id": "period", "w": 1, "label": ".", "flick": ",", "sym": { "label": ",", "flick": "." } },

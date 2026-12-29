@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Lace</string>
-    <string name="setup_intro">A keyboard for coding in Termux. Lace has no internet access and does not store what you type.</string>
-    <string name="setup_enable">1. Enable Lace</string>
-    <string name="setup_choose">2. Choose Lace</string>
-    <string name="setup_note">Keep another keyboard installed in case Lace has a problem.</string>
+    <string name="app_name" translatable="false">LaceKey</string>
+    <string name="setup_intro">A keyboard for coding in Termux. LaceKey has no internet access and does not store what you type.</string>
+    <string name="setup_enable">1. Enable LaceKey</string>
+    <string name="setup_choose">2. Choose LaceKey</string>
+    <string name="setup_note">Keep another keyboard installed in case LaceKey has a problem.</string>
     <string name="setup_try">Try typing here</string>
     <string name="setup_suggestions">Word suggestions</string>
     <string name="emoji_backspace">Delete</string>
+    <string name="emoji_search">Search emoji</string>
+    <string name="emoji_search_close">Close search</string>
+    <string name="emoji_recent">Recent emoji</string>
+    <string name="emoji_no_recent">Emoji you pick will appear here</string>
+    <string name="emoji_no_results">No emoji found</string>
     <plurals name="paste_message">
         <item quantity="one">Paste %d line? The terminal may run it right away.</item>
         <item quantity="other">Paste %d lines? The terminal may run them right away.</item>
@@ -16,6 +21,6 @@
     <string name="paste_cancel">Cancel</string>
     <string name="paste_no_text">No text to paste</string>
     <string name="paste_failed">Could not paste the text</string>
-    <string name="error_message">Lace could not start.</string>
+    <string name="error_message">LaceKey could not start.</string>
     <string name="error_switch">Switch keyboard</string>
 </resources>

@@ -42,7 +42,7 @@ After changing it:
 - `z`, `x`, `v`, and `b` have no flick. Their symbol-layer actions are `F11`, `F12`, `PASTE`, and `DEL`. Keep `PASTE` off the base layer: an accidental paste can run commands in a shell.
 - Keep `Backspace`, `Enter`, `Shift`, and `Ctrl` at the outer edges with a width of 1.5 columns.
 - Keep the suggestion bar's height when it is empty. Only turning suggestions off removes it. Resizing the terminal while typing is distracting.
-- Use `styles` by purpose: `modifier`, `navigation`, `danger` (`Esc`, `Backspace`), and `accent` (`Enter`). Leave character keys plain.
+- Use `styles` by purpose: `modifier`, `navigation`, `danger` (`Esc`, `Backspace`), `accent` (`Enter`), and `laceCode` (the symbol key, matching the Lace Code icon). Leave character keys plain.
 
 ## Visible keys and touch areas
 

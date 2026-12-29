@@ -14,6 +14,7 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewGroup.MarginLayoutParams
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
@@ -44,9 +45,11 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener, Emoj
     private val preferences by lazy { Preferences.open(this) }
 
     /** Kept in a field, because Android holds this listener weakly. */
-    private val onPreferenceChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        readPreferences()
-        refreshSuggestions()
+    private val onPreferenceChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == Preferences.SUGGESTIONS) {
+            readPreferences()
+            refreshSuggestions()
+        }
     }
 
     /** The word the engine is following. Never stored or logged. */
@@ -201,7 +204,12 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener, Emoj
     override fun onEmoji(emoji: String) {
         vibrate(Protocol.HAPTIC_KEY_PRESS)
         currentInputConnection?.commitText(emoji, 1)
-        forgetWord()
+        val options = currentInputEditorInfo?.imeOptions ?: 0
+        if (!isPassword && options and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING == 0) {
+            val recent = EmojiList.addRecent(recentEmoji(), emoji).joinToString(" ")
+            preferences.edit().putString(Preferences.RECENT_EMOJI, recent).apply()
+        }
+        if (emojiPanel?.searching != true) forgetWord()
     }
 
     override fun onEmojiBackspace() {
@@ -209,12 +217,60 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener, Emoj
         sendNamedKey(Protocol.KEY_BACKSPACE, 0)
     }
 
+    override fun recentEmoji(): List<String> =
+        preferences.getString(Preferences.RECENT_EMOJI, "").orEmpty().split(' ').filter { it.isNotEmpty() }
+
     override fun onEmojiClosed() {
-        emojiPanel?.visibility = View.GONE
+        emojiPanel?.close()
+        moveKeyboardDown(0)
+    }
+
+    override fun onEmojiSearch() {
+        val board = keyboard ?: return
+        val panel = emojiPanel ?: return
+        // The strip covers the suggestion bar, which is not needed while searching.
+        moveKeyboardDown(panel.openSearch(board.paddingLeft, board.paddingRight) - board.barHeight)
+    }
+
+    override fun onEmojiSearchClosed() {
+        openEmojiPanel()
+        forgetWord()
+    }
+
+    private fun moveKeyboardDown(margin: Int) {
+        val board = keyboard ?: return
+        val params = board.layoutParams as MarginLayoutParams
+        if (params.topMargin == margin) return
+        params.topMargin = margin
+        board.layoutParams = params
+    }
+
+    /** While searching, keys edit the search. Returns false for actions that are not key output. */
+    private fun typeInSearch(kind: Int, value: Int): Boolean {
+        val panel = emojiPanel ?: return false
+        if (!panel.searching) return false
+        when (kind) {
+            Protocol.TEXT -> panel.type(value)
+            Protocol.NAMED_KEY -> when (value) {
+                Protocol.KEY_BACKSPACE -> panel.deleteLast()
+                Protocol.KEY_ENTER -> panel.pickFirst()
+                Protocol.KEY_ESCAPE -> closeSearchLater()
+            }
+            Protocol.EMOJI -> closeSearchLater()
+            Protocol.CHAR_KEY, Protocol.PASTE -> Unit
+            else -> return false
+        }
+        return true
+    }
+
+    /** Waits until the engine call that asked for this is done. */
+    private fun closeSearchLater() {
+        handler.post { if (emojiPanel?.searching == true) onEmojiSearchClosed() }
     }
 
     private fun openEmojiPanel() {
         val board = keyboard ?: return
+        moveKeyboardDown(0)
         emojiPanel?.open(board.height, board.paddingLeft, board.paddingRight, board.paddingBottom)
     }
 
@@ -284,6 +340,7 @@ class LaceInputMethodService : InputMethodService(), KeyboardView.Listener, Emoj
         for (i in actions.indices step 3) {
             val value = actions[i + 1]
             val extra = actions[i + 2]
+            if (typeInSearch(actions[i], value)) continue
             when (val kind = actions[i]) {
                 Protocol.TEXT -> typeText(value)
                 Protocol.CHAR_KEY -> sendCharKey(value, extra)

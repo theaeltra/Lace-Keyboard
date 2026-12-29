@@ -7,7 +7,7 @@ description: Use when working on the Kotlin side of Lace Keyboard or its JNI bri
 
 Kotlin handles only what Android requires: the service lifecycle, drawing, haptics, timers, and `InputConnection`. Typing decisions belong in `lace-core`; see the `lace-input-engine` skill.
 
-- Application ID: `io.github.theaeltra.lace`
+- Application ID: `io.github.theaeltra.lace`; the name shown on the phone is LaceKey
 - `minSdk` 26, `compileSdk` and `targetSdk` 36
 - ABI: `arm64-v8a`
 

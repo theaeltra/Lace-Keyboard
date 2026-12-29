@@ -111,7 +111,7 @@ gh run download --name lace-apk --dir ~/lace-apk
 termux-open ~/lace-apk/app-release.apk
 ```
 
-Android may ask the user to allow Termux to install apps. The first time, they must also enable Lace in the system keyboard settings and select it.
+Android may ask the user to allow Termux to install apps. The first time, they must also enable LaceKey in the system keyboard settings and select it.
 
 Warn the user to keep another keyboard installed. If Lace crashes, they need it to type in Termux.
 

@@ -83,6 +83,9 @@ internal class KeyboardView(
 
     private var barDp = fullBarDp
 
+    /** Height of the suggestion bar in pixels. */
+    val barHeight get() = (barDp * density).toInt()
+
     /** False when suggestions are turned off, which gives the space back to the app. */
     var showBar = true
         set(value) {
@@ -451,16 +454,13 @@ internal class KeyboardView(
     }
 
     private fun drawLaceCode(canvas: Canvas, x: Float, y: Float, alpha: Int) {
-        // One layer, so the overlapping shapes do not show through each other when dimmed.
-        canvas.saveLayerAlpha(x - 14f, y - 14f, x + 14f, y + 14f, alpha)
+        canvas.save()
         canvas.translate(x, y)
         canvas.scale(LACE_CODE_SCALE, LACE_CODE_SCALE)
-        fill.color = LACE_CODE_BACKGROUND
-        canvas.drawRoundRect(-36f, -36f, 36f, 36f, 17f, 17f, fill)
         stroke.strokeWidth = 6f
-        stroke.color = LACE_CODE_PINK
+        stroke.color = withAlpha(LACE_CODE_PINK, alpha)
         canvas.drawPath(LACE_CODE_BRACKETS, stroke)
-        stroke.color = LACE_CODE_WHITE
+        stroke.color = withAlpha(LACE_CODE_WHITE, alpha)
         canvas.drawLine(0f, -12f, 0f, 12f, stroke)
         canvas.restore()
     }
@@ -486,9 +486,8 @@ internal class KeyboardView(
         const val PREVIEW_IN_MS = 80L
         const val PREVIEW_OUT_MS = 90L
 
-        /** The Lace Code app icon is 72 units wide and drawn at 26 dp. */
-        const val LACE_CODE_SCALE = 26f / 72f
-        const val LACE_CODE_BACKGROUND = 0xFF1F1F1F.toInt()
+        /** The symbol from the Lace Code app icon. The key itself is its background. */
+        const val LACE_CODE_SCALE = 0.45f
         const val LACE_CODE_PINK = 0xFFF2A7B5.toInt()
         const val LACE_CODE_WHITE = 0xFFF5F0E8.toInt()
         val LACE_CODE_BRACKETS = icon(

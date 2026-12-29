@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_intro">Keyboard untuk ngoding di Termux. Lace tidak punya akses internet dan tidak menyimpan ketikan Anda.</string>
-    <string name="setup_enable">1. Aktifkan Lace</string>
-    <string name="setup_choose">2. Pilih Lace</string>
-    <string name="setup_note">Tetap pasang keyboard lain untuk berjaga-jaga kalau Lace bermasalah.</string>
+    <string name="setup_intro">Keyboard untuk ngoding di Termux. LaceKey tidak punya akses internet dan tidak menyimpan ketikan Anda.</string>
+    <string name="setup_enable">1. Aktifkan LaceKey</string>
+    <string name="setup_choose">2. Pilih LaceKey</string>
+    <string name="setup_note">Tetap pasang keyboard lain untuk berjaga-jaga kalau LaceKey bermasalah.</string>
     <string name="setup_try">Coba ketik di sini</string>
     <string name="setup_suggestions">Saran kata</string>
     <string name="emoji_backspace">Hapus</string>
+    <string name="emoji_search">Cari emoji</string>
+    <string name="emoji_search_close">Tutup pencarian</string>
+    <string name="emoji_recent">Emoji terakhir dipakai</string>
+    <string name="emoji_no_recent">Emoji yang Anda pilih akan muncul di sini</string>
+    <string name="emoji_no_results">Emoji tidak ditemukan</string>
     <plurals name="paste_message">
         <item quantity="other">Tempel %d baris? Terminal bisa langsung menjalankannya.</item>
     </plurals>
@@ -14,6 +19,6 @@
     <string name="paste_cancel">Batal</string>
     <string name="paste_no_text">Tidak ada teks untuk ditempel</string>
     <string name="paste_failed">Teks gagal ditempel</string>
-    <string name="error_message">Lace gagal dimulai.</string>
+    <string name="error_message">LaceKey gagal dimulai.</string>
     <string name="error_switch">Ganti keyboard</string>
 </resources>
